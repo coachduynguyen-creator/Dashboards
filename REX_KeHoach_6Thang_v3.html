@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REX — Kế hoạch Triển khai Chiến lược 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:       #0F1C35;
+  --navy-2:     #162240;
+  --navy-3:     #1E2F52;
+  --gold:       #C49A3C;
+  --gold-2:     #D4AE5C;
+  --gold-pale:  #FBF4E4;
+  --teal:       #1E8A8A;
+  --teal-pale:  #E3F5F5;
+  --red:        #C44040;
+  --red-pale:   #FCE8E8;
+  --green:      #1E7A4A;
+  --green-pale: #E3F5EC;
+  --slate:      #64748B;
+  --border:     #E2E8F0;
+  --border-2:   #CBD5E1;
+  --surface:    #F8FAFC;
+  --white:      #FFFFFF;
+  --text:       #0F172A;
+  --text-2:     #334155;
+  --text-3:     #64748B;
+  --s1:         #1E7A4A;
+  --s2:         #1E4A8A;
+  --radius:     10px;
+  --shadow:     0 1px 3px rgba(0,0,0,0.07), 0 4px 14px rgba(0,0,0,0.06);
+  --shadow-lg:  0 4px 24px rgba(0,0,0,0.12);
+  --font:       16px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--font);
+  line-height: 1.65;
+}
+
+/* ─── CHẾ ĐỘ CHỈNH SỬA ─── */
+body.edit-mode [contenteditable] {
+  outline: 2px dashed var(--gold);
+  border-radius: 4px;
+  padding: 1px 4px;
+  background: rgba(196,154,60,0.06);
+  cursor: text;
+  min-width: 20px;
+  display: inline-block;
+}
+
+body.edit-mode [contenteditable]:focus {
+  outline: 2px solid var(--gold);
+  background: rgba(196,154,60,0.12);
+}
+
+body.edit-mode [contenteditable]:empty::before {
+  content: attr(placeholder);
+  color: var(--text-3);
+  font-style: italic;
+}
+
+.edit-banner {
+  display: none;
+  background: var(--gold);
+  color: var(--navy);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px;
+}
+
+body.edit-mode .edit-banner { display: block; }
+
+/* ─── ĐIỀU HƯỚNG ─── */
+.nav {
+  background: var(--navy);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  position: sticky; top:0; z-index:200;
+}
+
+.nav-inner {
+  display: flex; align-items: center; padding: 0 24px;
+  height: 56px; gap: 0;
+}
+
+.thuong-hieu {
+  display: flex; align-items: center; gap: 10px;
+  margin-right: 28px; flex-shrink: 0;
+}
+
+.thuong-hieu-ten {
+  font-size: 20px; font-weight: 900;
+  color: var(--white); letter-spacing: 2px;
+}
+.thuong-hieu-ten em { color: var(--gold); font-style: normal; }
+
+.thuong-hieu-sep { width:1px; height:20px; background:rgba(255,255,255,0.2); }
+
+.thuong-hieu-tag {
+  font-size: 11px; font-weight: 500;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase; letter-spacing: 0.8px;
+}
+
+.nav-tabs {
+  display: flex; gap: 2px;
+  overflow-x: auto; scrollbar-width: none; flex: 1;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  padding: 0 18px; height: 56px;
+  font-size: 13px; font-weight: 600;
+  color: rgba(255,255,255,0.5);
+  border: none; background: transparent; cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s; font-family: inherit;
+  display: flex; align-items: center; gap: 7px;
+}
+.nav-tab:hover { color: rgba(255,255,255,0.85); }
+.nav-tab.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+  background: rgba(196,154,60,0.08);
+}
+
+.nav-nhan {
+  background: rgba(196,154,60,0.2); color: var(--gold);
+  font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+.nav-phai {
+  margin-left: auto; padding-left: 16px;
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+}
+
+.btn-chinh-sua {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  font-size: 12px; font-weight: 700;
+  border-radius: 6px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.7);
+  transition: all 0.2s; font-family: inherit;
+}
+.btn-chinh-sua:hover { background: rgba(196,154,60,0.15); border-color: var(--gold); color: var(--gold); }
+body.edit-mode .btn-chinh-sua { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+
+.nhan-bao-mat {
+  font-size: 10px; font-weight: 700; color: var(--gold);
+  text-transform: uppercase; letter-spacing: 1px;
+  border: 1px solid rgba(196,154,60,0.3);
+  padding: 4px 9px; border-radius: 4px;
+}
+
+/* ─── TRANG ─── */
+.trang { display: none; }
+.trang.active { display: block; }
+
+/* ─── PHẦN ĐẦU TRANG ─── */
+.phat-bieu {
+  background: var(--navy);
+  padding: 40px 36px 36px;
+  position: relative; overflow: hidden;
+}
+.phat-bieu::after {
+  content: ''; position: absolute; bottom:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--teal) 60%, transparent 100%);
+}
+.pb-nhan {
+  font-size: 11px; font-weight: 700; color: var(--gold);
+  text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.pb-nhan::before { content:''; display:inline-block; width:24px; height:2px; background:var(--gold); }
+.pb-tieu-de {
+  font-size: 40px; font-weight: 900; color: var(--white);
+  line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.5px;
+}
+.pb-tieu-de span { color: var(--gold); }
+.pb-mo-ta { font-size: 14px; color: rgba(255,255,255,0.45); margin-bottom: 32px; }
+
+.chi-so-nhanh {
+  display: grid; grid-template-columns: repeat(6,1fr); gap: 12px;
+}
+.csn {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px; padding: 18px 14px;
+  transition: all 0.2s;
+}
+.csn:hover { background: rgba(196,154,60,0.08); border-color: rgba(196,154,60,0.25); }
+.csn-gia-tri {
+  font-size: 28px; font-weight: 800; color: var(--gold);
+  line-height: 1; letter-spacing: -0.5px; margin-bottom: 5px;
+}
+.csn-nhan { font-size: 11px; color: rgba(255,255,255,0.4); font-weight: 500; }
+
+/* ─── NỘI DUNG ─── */
+.noi-dung { padding: 28px 36px; }
+
+.hai-cot { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.ba-cot  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.bon-cot { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+.cot-6040 { display: grid; grid-template-columns: 60% 1fr; gap: 20px; }
+
+/* ─── THẺ NỘI DUNG ─── */
+.the {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.the-dau {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.the-tieu-de {
+  font-size: 14px; font-weight: 700; color: var(--navy);
+  display: flex; align-items: center; gap: 8px;
+}
+.the-tieu-de::before {
+  content: ''; width:3px; height:15px;
+  background: var(--gold); border-radius: 2px; flex-shrink: 0;
+}
+.the-than { padding: 18px 20px; }
+.the-than-p0 { padding: 0; }
+
+/* ─── NHÃN PHẦN ─── */
+.nhan-phan {
+  font-size: 11px; font-weight: 700; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 1.5px;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.nhan-phan::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* ─── THẺ THỐNG KÊ ─── */
+.luoi-thong-ke { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+.the-tk {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 18px 18px;
+  position: relative; overflow: hidden;
+}
+.the-tk::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px; }
+.tk-vang::after  { background: var(--gold); }
+.tk-xanh-la::after { background: var(--s1); }
+.tk-xanh::after  { background: var(--teal); }
+.tk-xanh-dam::after { background: var(--s2); }
+
+.tk-gia-tri {
+  font-size: 32px; font-weight: 900;
+  letter-spacing: -1px; line-height: 1; margin-bottom: 5px;
+}
+.tk-vang .tk-gia-tri  { color: var(--gold); }
+.tk-xanh-la .tk-gia-tri { color: var(--s1); }
+.tk-xanh .tk-gia-tri  { color: var(--teal); }
+.tk-xanh-dam .tk-gia-tri { color: var(--s2); }
+
+.tk-nhan { font-size: 12px; color: var(--text-3); font-weight: 500; }
+.tk-mo-ta { font-size: 11px; color: var(--text-3); margin-top: 7px; }
+
+.thanh-tien-trinh {
+  height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 8px;
+}
+.tt-noi { height:100%; border-radius:3px; background: linear-gradient(90deg, var(--gold), var(--teal)); }
+
+/* ─── SPRINT HEADERS ─── */
+.sprint-so-sanh { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.sprint-khoi {
+  border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border);
+}
+.sk-dau { padding: 18px 20px; }
+.sk-s1 { background: linear-gradient(135deg, #0F3D2A, #1E7A4A); color: white; }
+.sk-s2 { background: linear-gradient(135deg, #0F1C55, #1E4A8A); color: white; }
+.sk-so { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; opacity:0.7; margin-bottom:4px; }
+.sk-ten { font-size: 18px; font-weight: 800; }
+.sk-tg  { font-size: 12px; opacity:0.6; margin-top:2px; }
+
+.sk-than { padding: 16px 20px; background: var(--white); }
+.sk-chi-so {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.sk-chi-so:last-child { border-bottom: none; }
+.sk-nhan { color: var(--text-3); }
+.sk-gia { font-weight: 700; color: var(--navy); }
+.sk-gia.vang { color: var(--gold); }
+.sk-gia.xanh-la { color: var(--s1); }
+
+/* ─── OKR ─── */
+.okr-muc-tieu {
+  border: 1px solid var(--border); border-radius: 8px;
+  margin-bottom: 12px; overflow: hidden;
+}
+.okr-o {
+  background: var(--surface); padding: 12px 16px;
+  font-size: 13px; font-weight: 700; color: var(--navy);
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.okr-nhan {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 20px;
+  background: var(--navy); color: var(--gold); flex-shrink: 0;
+}
+.okr-kr {
+  display: flex; align-items: center;
+  padding: 8px 16px; gap: 10px; font-size: 13px; color: var(--text-2);
+}
+.okr-kr:not(:last-child) { border-bottom: 1px solid var(--border); }
+.kr-so {
+  font-size: 10px; font-weight: 700; color: var(--text-3);
+  background: var(--border); padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
+}
+.kr-muc-tieu {
+  margin-left: auto; font-size: 12px; font-weight: 700; color: var(--navy); white-space: nowrap;
+}
+.kr-phu-trach { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+
+/* ─── BẢNG CÔNG VIỆC SPRINT ─── */
+.bang-sprint { width:100%; border-collapse:collapse; font-size: 13px; }
+.bang-sprint th {
+  background: var(--navy); color: rgba(255,255,255,0.85);
+  padding: 12px 14px; text-align: left;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.bang-sprint th:last-child { border-right: none; }
+.bang-sprint td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+  vertical-align: top; color: var(--text-2);
+}
+.bang-sprint td:last-child { border-right: none; }
+.bang-sprint tr:last-child td { border-bottom: none; }
+.bang-sprint tr:hover td { background: var(--surface); }
+
+.nhan-tuan {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 700;
+  padding: 3px 9px; border-radius: 5px; white-space: nowrap;
+}
+.t-s1 { background: rgba(30,122,74,0.1); color: var(--s1); }
+.t-s2 { background: rgba(30,74,138,0.1); color: var(--s2); }
+.t-giua { background: var(--gold-pale); color: var(--gold); }
+
+.chip-nguoi {
+  display: inline-flex; align-items: center;
+  font-size: 11px; font-weight: 600;
+  padding: 3px 9px; border-radius: 20px;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+  white-space: nowrap;
+}
+
+.giao-pham {
+  font-size: 12px; color: var(--text-2);
+  display: flex; align-items: flex-start; gap: 6px; margin-bottom: 5px;
+}
+.giao-pham::before { content:'→'; color: var(--gold); font-weight: 700; flex-shrink:0; margin-top:1px; }
+.giao-pham:last-child { margin-bottom: 0; }
+
+/* ─── PHỄU MARKETING ─── */
+.pheu { display: grid; grid-template-columns: repeat(5,1fr); gap:0; }
+.buoc-pheu { padding: 16px 12px; text-align: center; position: relative; }
+.buoc-pheu:not(:last-child)::after {
+  content: '→'; position: absolute; right:-8px; top:50%; transform: translateY(-50%);
+  color: var(--border-2); font-size: 18px; z-index:1;
+}
+.bp-bieu-tuong { font-size: 22px; margin-bottom: 7px; }
+.bp-ten { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing:0.5px; color: var(--text-3); margin-bottom: 7px; }
+.bp-so { font-size: 24px; font-weight: 800; color: var(--navy); letter-spacing: -0.5px; line-height:1; }
+.bp-mo-ta { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+.bp-ty-le {
+  font-size: 11px; font-weight: 700; margin-top: 7px;
+  padding: 2px 7px; border-radius: 4px;
+}
+.tot  { background: var(--green-pale); color: var(--green); }
+.tam-duoc { background: var(--gold-pale); color: var(--gold); }
+
+/* ─── TEAM ─── */
+.luoi-thanh-vien { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+
+.the-tv {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow); transition: transform 0.2s, box-shadow 0.2s;
+}
+.the-tv:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+.tv-dau {
+  padding: 16px 18px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+}
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800; color: white;
+  flex-shrink: 0; letter-spacing: -0.5px;
+}
+.av-ceo   { background: linear-gradient(135deg,#0F3D2A,#1E7A4A); }
+.av-sc    { background: linear-gradient(135deg,#C49A3C,#8B6F1E); }
+.av-sales { background: linear-gradient(135deg,#1E4A8A,#0F2A5A); }
+.av-mktg  { background: linear-gradient(135deg,#7C1E8A,#4A0F5A); }
+.av-cont  { background: linear-gradient(135deg,#1E6A8A,#0F3A5A); }
+.av-edit  { background: linear-gradient(135deg,#8A4A1E,#5A2A0F); }
+.av-admin { background: linear-gradient(135deg,#4A8A1E,#2A5A0F); }
+.av-gray  { background: linear-gradient(135deg,#64748B,#94A3B8); }
+
+.tv-ten  { font-size: 14px; font-weight: 700; color: var(--navy); }
+.tv-chuc-vu { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+.tv-nhan {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 2px 8px; border-radius: 20px; margin-top: 5px;
+}
+.n-ceo   { background:rgba(30,122,74,0.1); color:var(--s1); }
+.n-sc    { background:rgba(196,154,60,0.12); color:var(--gold); }
+.n-sales { background:rgba(30,74,138,0.1); color:var(--s2); }
+.n-mktg  { background:rgba(124,30,138,0.1); color:#7C1E8A; }
+.n-cont  { background:rgba(30,106,138,0.1); color:#1E6A8A; }
+.n-edit  { background:rgba(138,74,30,0.1); color:#8A4A1E; }
+.n-admin { background:rgba(74,138,30,0.1); color:#4A8A1E; }
+.n-new   { background:rgba(100,116,139,0.1); color:var(--slate); }
+
+.tv-kpi { padding: 12px 18px; }
+.tkpi {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12.5px;
+}
+.tkpi:last-child { border-bottom: none; }
+.tkpi-nhan { color: var(--text-3); }
+.tkpi-gia  { font-weight: 700; color: var(--navy); }
+.tkpi-gia.vang { color: var(--gold); }
+.tkpi-gia.xanh { color: var(--s1); }
+
+/* ─── RACI ─── */
+.raci-cuon { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.bang-raci { width:100%; min-width: 720px; border-collapse: collapse; font-size: 13px; }
+.bang-raci th {
+  background: var(--navy); color: rgba(255,255,255,0.8);
+  padding: 11px 12px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px; text-align: center;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.bang-raci th:first-child { text-align:left; width:220px; }
+.bang-raci th:last-child { border-right:none; }
+.bang-raci td {
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border); text-align: center; color: var(--text-2);
+}
+.bang-raci td:first-child { text-align:left; font-weight:500; font-size:13px; }
+.bang-raci td:last-child { border-right:none; }
+.bang-raci tr:hover td { background: var(--surface); }
+.bang-raci tr:last-child td { border-bottom:none; }
+.bang-raci .nhom-raci td {
+  background: var(--surface) !important; font-size: 11px;
+  font-weight: 700; color: var(--text-3); text-transform: uppercase;
+  letter-spacing: 0.5px; padding: 8px 12px;
+}
+.r-r { font-weight: 800; color: var(--red); }
+.r-a { font-weight: 800; color: var(--gold); }
+.r-c { font-weight: 800; color: var(--teal); }
+.r-i { color: var(--text-3); font-size:12px; }
+
+/* ─── TÀI CHÍNH ─── */
+.cuon-bang { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.bang-tai-chinh { width:100%; min-width:580px; border-collapse:collapse; font-size: 13px; }
+.bang-tai-chinh th {
+  background: var(--navy); color: rgba(255,255,255,0.85);
+  padding: 12px 16px; text-align: right;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  border-right: 1px solid rgba(255,255,255,0.08);
+}
+.bang-tai-chinh th:first-child { text-align:left; }
+.bang-tai-chinh th:last-child { border-right:none; }
+.bang-tai-chinh td {
+  padding: 11px 16px; border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border); text-align:right;
+  font-variant-numeric: tabular-nums; color: var(--text-2);
+}
+.bang-tai-chinh td:first-child { text-align:left; }
+.bang-tai-chinh td:last-child { border-right:none; }
+.bang-tai-chinh tr:last-child td { border-bottom:none; }
+.bang-tai-chinh tr:nth-child(even) td { background: var(--surface); }
+.bang-tai-chinh .nhom td { background: var(--navy) !important; color:rgba(255,255,255,0.45); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; }
+.bang-tai-chinh .tong td { background: var(--gold-pale) !important; color: var(--navy); font-weight:700; }
+.tc-xanh { color: var(--s1); font-weight: 600; }
+.tc-do   { color: var(--red); }
+
+/* ─── RỦI RO ─── */
+.luoi-rui-ro { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.the-rui-ro {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px;
+  border-left: 3px solid; transition: box-shadow 0.2s;
+}
+.the-rui-ro:hover { box-shadow: var(--shadow-lg); }
+.rr-cao  { border-left-color: var(--red); }
+.rr-tb   { border-left-color: var(--gold); }
+.rr-thap { border-left-color: var(--teal); }
+
+.rr-dau { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:8px; gap:8px; }
+.rr-ten { font-size: 13px; font-weight: 700; color: var(--navy); }
+.rr-nhan { font-size:10px; font-weight:700; text-transform:uppercase; padding:2px 8px; border-radius:20px; white-space:nowrap; flex-shrink:0; }
+.rn-cao  { background:var(--red-pale); color:var(--red); }
+.rn-tb   { background:var(--gold-pale); color:var(--gold); }
+.rn-thap { background:var(--teal-pale); color:var(--teal); }
+.rr-than { font-size: 12.5px; color: var(--text-3); line-height:1.55; }
+.rr-hanh-dong { margin-top:9px; font-size: 12.5px; font-weight:600; color: var(--text-2); }
+.rr-hanh-dong::before { content:'⚡ '; }
+
+/* ─── ĐƯỜNG THỜI GIAN ─── */
+.dong-thoi-gian { position:relative; padding-left:32px; }
+.dong-thoi-gian::before {
+  content:''; position:absolute; left:11px; top:4px; bottom:4px; width:2px;
+  background: linear-gradient(180deg, var(--s1), var(--teal), var(--s2), var(--navy));
+}
+.the-su-kien {
+  position:relative; margin-bottom:14px;
+  background:var(--white); border:1px solid var(--border);
+  border-radius:8px; padding:13px 16px; transition:all 0.2s;
+}
+.the-su-kien:hover { transform:translateX(3px); border-color:var(--gold); box-shadow:var(--shadow); }
+.su-kien-cham {
+  position:absolute; left:-26px; top:15px;
+  width:12px; height:12px; border-radius:50%; border:2px solid white;
+}
+.cham-s1   { background:var(--s1); box-shadow:0 0 0 3px rgba(30,122,74,0.2); }
+.cham-s2   { background:var(--s2); box-shadow:0 0 0 3px rgba(30,74,138,0.2); }
+.cham-vang { background:var(--gold); box-shadow:0 0 0 3px rgba(196,154,60,0.2); }
+.cham-navy { background:var(--navy); box-shadow:0 0 0 3px rgba(15,28,53,0.15); }
+.su-kien-ngay { font-size:11px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:3px; }
+.su-kien-tieu-de { font-size: 14px; font-weight:700; color:var(--navy); margin-bottom:3px; }
+.su-kien-mo-ta { font-size: 12.5px; color:var(--text-3); line-height:1.5; }
+
+/* ─── NGHI LỄ SPRINT ─── */
+.luoi-nghi-le { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.the-nl {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:8px; padding:16px; position:relative; overflow:hidden;
+}
+.the-nl::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.nl-hang-ngay::before { background:var(--teal); }
+.nl-hang-tuan::before { background:var(--gold); }
+.nl-hang-thang::before { background:var(--s1); }
+.nl-sprint::before { background:var(--navy); }
+.nl-bieu-tuong { font-size:22px; margin-bottom:8px; }
+.nl-ten { font-size: 13px; font-weight:700; color:var(--navy); margin-bottom:2px; }
+.nl-tan-suat { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; }
+.nl-hang-ngay  .nl-tan-suat { color:var(--teal); }
+.nl-hang-tuan  .nl-tan-suat { color:var(--gold); }
+.nl-hang-thang .nl-tan-suat { color:var(--s1); }
+.nl-sprint     .nl-tan-suat { color:var(--navy); }
+.nl-chi-tiet { font-size: 12.5px; color:var(--text-3); line-height:1.55; }
+
+/* ─── HỘP THÔNG BÁO ─── */
+.thong-bao {
+  padding: 14px 18px; border-radius:8px; font-size: 13px; line-height:1.6;
+  display:flex; gap:12px; align-items:flex-start; margin-bottom:16px;
+}
+.tb-vang  { background:var(--gold-pale); border:1px solid rgba(196,154,60,0.3); }
+.tb-navy  { background:rgba(15,28,53,0.05); border:1px solid rgba(15,28,53,0.12); }
+.tb-xanh  { background:var(--green-pale); border:1px solid rgba(30,122,74,0.25); }
+.tb-do    { background:var(--red-pale); border:1px solid rgba(196,75,75,0.25); }
+.tb-icon  { font-size:16px; flex-shrink:0; margin-top:1px; }
+.thong-bao strong { color:var(--navy); }
+
+/* ─── NHÃN ─── */
+.nhan {
+  display:inline-block; font-size:11px; font-weight:600;
+  padding:2px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:0.4px;
+}
+.n-xanh-la { background:var(--green-pale); color:var(--green); }
+.n-vang    { background:var(--gold-pale); color:var(--gold); }
+.n-xanh-dam { background:rgba(30,74,138,0.1); color:var(--s2); }
+.n-xam     { background:var(--surface); color:var(--slate); border:1px solid var(--border); }
+.n-do      { background:var(--red-pale); color:var(--red); }
+
+/* ─── TIỆN ÍCH ─── */
+.divider  { height:1px; background:var(--border); margin:22px 0; }
+.mb-16 { margin-bottom:16px; }
+.mb-24 { margin-bottom:24px; }
+.mb-28 { margin-bottom:28px; }
+
+::-webkit-scrollbar { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border-2); border-radius:3px; }
+
+/* ─── MOBILE ─── */
+@media (max-width: 768px) {
+  :root { --font: 14px; }
+  .nav-inner { padding: 0 14px; flex-wrap: wrap; height: auto; }
+  .thuong-hieu { padding: 10px 0 0; width: 100%; }
+  .nav-tabs { padding: 4px 0 8px; }
+  .nav-phai .nhan-bao-mat { display: none; }
+  .phat-bieu { padding: 24px 18px 20px; }
+  .pb-tieu-de { font-size: 28px; }
+  .chi-so-nhanh { grid-template-columns: repeat(3,1fr); gap: 8px; }
+  .csn-gia-tri { font-size: 22px; }
+  .noi-dung { padding: 18px 14px; }
+  .hai-cot, .ba-cot, .bon-cot, .cot-6040,
+  .sprint-so-sanh, .luoi-thanh-vien, .luoi-nghi-le,
+  .luoi-rui-ro, .luoi-thong-ke { grid-template-columns: 1fr; }
+  .pheu { grid-template-columns: 1fr 1fr; }
+  .buoc-pheu:not(:last-child)::after { display: none; }
+}
+@media (max-width: 480px) {
+  .pb-tieu-de { font-size: 22px; }
+  .chi-so-nhanh { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="edit-banner">✏️ Đang ở chế độ chỉnh sửa — Bấm trực tiếp vào bất kỳ số liệu hoặc nội dung nào để thay đổi. Bấm "Lưu chỉnh sửa" khi xong.</div>
+
+<!-- ─── ĐIỀU HƯỚNG ─── -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="thuong-hieu">
+      <div class="thuong-hieu-ten">RE<em>X</em></div>
+      <div class="thuong-hieu-sep"></div>
+      <div class="thuong-hieu-tag">Kế hoạch Chiến lược 2026</div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="hienTrang('tong-quan')">Tổng quan</button>
+      <button class="nav-tab" onclick="hienTrang('sprint-1')">Sprint 1 <span class="nav-nhan">T4–T6</span></button>
+      <button class="nav-tab" onclick="hienTrang('sprint-2')">Sprint 2 <span class="nav-nhan">T7–T9</span></button>
+      <button class="nav-tab" onclick="hienTrang('team')">Vận hành Team</button>
+      <button class="nav-tab" onclick="hienTrang('tai-chinh')">Tài chính</button>
+      <button class="nav-tab" onclick="hienTrang('rui-ro')">Rủi ro & Quản trị</button>
+    </div>
+    <div class="nav-phai">
+      <button class="btn-chinh-sua" onclick="batTatChinhSua(this)">✏️ Chỉnh sửa</button>
+      <span class="nhan-bao-mat">🔒 Nội bộ</span>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     TRANG 1: TỔNG QUAN
+     ══════════════════════════════════════════════════════════ -->
+<div class="trang active" id="trang-tong-quan">
+  <div class="phat-bieu">
+    <div class="pb-nhan">Học viện REX · Certified Real Estate Expert</div>
+    <div class="pb-tieu-de">Kế hoạch Triển khai <span>6 Tháng</span></div>
+    <div class="pb-mo-ta">Next Step Group · Coach Duy Nguyễn, CEO · Phiên bản 2.0 · Tháng 4–9/2026</div>
+    <div class="chi-so-nhanh">
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">2</div><div class="csn-nhan">Sprint · 90 ngày/Sprint</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">50+</div><div class="csn-nhan">Học viên Cấp II Lớp 1</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">1.7 tỷ</div><div class="csn-nhan">Doanh thu mục tiêu</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">20–40</div><div class="csn-nhan">Lead hữu cơ/ngày</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">9</div><div class="csn-nhan">Thành viên nhóm</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">68%</div><div class="csn-nhan">Biên lợi nhuận gộp</div></div>
+    </div>
+  </div>
+
+  <div class="noi-dung">
+
+    <!-- MỤC TIÊU CỐT LÕI -->
+    <div class="mb-28">
+      <div class="nhan-phan">Định hướng cốt lõi · Mục tiêu tối thượng</div>
+      <div class="thong-bao tb-navy">
+        <div class="tb-icon">🎯</div>
+        <div>
+          <strong>Khai giảng lớp REX Certified đầu tiên với chất lượng xuất sắc.</strong> Mọi quyết định, mọi phân bổ nguồn lực trong 6 tháng này đều phải trả lời được câu hỏi: <em>"Việc này có giúp lớp REX Certified Lớp 1 thành công không?"</em> Nếu không — hoãn lại.
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 SPRINT -->
+    <div class="mb-28">
+      <div class="nhan-phan">Tổng quan 2 Sprint · 90 ngày mỗi Sprint</div>
+      <div class="sprint-so-sanh">
+        <div class="sprint-khoi">
+          <div class="sk-dau sk-s1">
+            <div class="sk-so">Sprint 1 · 90 ngày</div>
+            <div class="sk-ten" contenteditable="false">Xây nền & Khai giảng</div>
+            <div class="sk-tg">Tháng 4 – 6 · 2026</div>
+          </div>
+          <div class="sk-than">
+            <div class="sk-chi-so"><span class="sk-nhan">Mục tiêu</span><span class="sk-gia" contenteditable="false">Khai giảng REX Certified</span></div>
+            <div class="sk-chi-so"><span class="sk-nhan">Sản phẩm ra mắt</span><span class="sk-gia" contenteditable="false">Cấp I Live + Cấp II Lớp 1</span></div>
+            <div class="sk-chi-so"><span class="sk-nhan">Học viên mục tiêu</span><span class="sk-gia vang" contenteditable="false">50+ học viên Cấp II</span></div>
+            <div class="sk-chi-so"><span class="sk-nhan">Doanh thu</span><span class="sk-gia xanh-la" contenteditable="false">~900 triệu đồng</span></div>
+            <div class="sk-chi-so"><span class="sk-nhan">Ngày đánh giá Sprint</span><span class="sk-gia" contenteditable="false">30/6/2026</span></div>
+          </div>
+        </div>
+        <div class="sprint-khoi">
+          <div class="sk-dau sk-s2">
+            <div class="sk-so">Sprint 2 · 90 ngày</div>
+            <div class="sk-ten" contenteditable="false">Tăng tốc & Mở rộng</div>
+            <div class="sk-tg">Tháng 7 – 9 · 2026</div>
+          </div>
+          <div class="sk-than">
+            <div class="sk-chi-so"><span class="sk-nhan">Mục tiêu</span><span class="sk-gia" contenteditable="false">Nhân rộng REX + Cấp III</span></div>
+            <div class="sk-chi-so"><span class="sk-nhan">Sản phẩm ra mắt</span><span class="sk-gia" contenteditable="false">Cấp II Lớp 2 + Cấp III</span></div>
+            <div class="sk-chi-so"><span class="sk-nhan">Học viên mới</span><span class="sk-gia" style="color:var(--s2);" contenteditable="false">65+ học viên</span></div>
+            <div class="sk-chi-so"><span class="sk-nhan">Doanh thu</span><span class="sk-gia xanh-la" contenteditable="false">~800 triệu đồng</span></div>
+            <div class="sk-chi-so"><span class="sk-nhan">Ngày đánh giá Sprint</span><span class="sk-gia" contenteditable="false">30/9/2026</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHỈ SỐ TÀI CHÍNH -->
+    <div class="mb-28">
+      <div class="nhan-phan">Chỉ tiêu tài chính · 6 tháng</div>
+      <div class="luoi-thong-ke">
+        <div class="the-tk tk-vang">
+          <div class="tk-gia-tri" contenteditable="false">1.7 tỷ</div>
+          <div class="tk-nhan">Tổng doanh thu thuần</div>
+          <div class="tk-mo-ta" contenteditable="false">Sprint 1: ~900tr · Sprint 2: ~800tr</div>
+          <div class="thanh-tien-trinh"><div class="tt-noi" style="width:70%"></div></div>
+        </div>
+        <div class="the-tk tk-xanh-la">
+          <div class="tk-gia-tri" contenteditable="false">1.15 tỷ</div>
+          <div class="tk-nhan">Lợi nhuận gộp dự kiến</div>
+          <div class="tk-mo-ta" contenteditable="false">Biên 68% — không cần chi quảng cáo</div>
+          <div class="thanh-tien-trinh"><div class="tt-noi" style="width:68%"></div></div>
+        </div>
+        <div class="the-tk tk-xanh">
+          <div class="tk-gia-tri" contenteditable="false">115+</div>
+          <div class="tk-nhan">Tổng học viên 6 tháng</div>
+          <div class="tk-mo-ta" contenteditable="false">Cấp I + Cấp II Lớp 1&2 + Cấp III</div>
+          <div class="thanh-tien-trinh"><div class="tt-noi" style="width:55%"></div></div>
+        </div>
+        <div class="the-tk tk-xanh-dam">
+          <div class="tk-gia-tri" contenteditable="false">Tháng 6</div>
+          <div class="tk-nhan">Khai giảng Cấp II Lớp 1</div>
+          <div class="tk-mo-ta" contenteditable="false">Cột mốc quan trọng nhất toàn kế hoạch</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHỄU MARKETING -->
+    <div class="mb-28">
+      <div class="nhan-phan">Phễu tuyển sinh · Từ tiếp cận đến đăng ký</div>
+      <div class="the">
+        <div class="the-dau">
+          <div class="the-tieu-de">Phễu chuyển đổi — Thảo Nhi phụ trách toàn bộ</div>
+          <span class="nhan n-xanh-dam">Tiếp cận → Đăng ký</span>
+        </div>
+        <div class="the-than">
+          <div class="pheu">
+            <div class="buoc-pheu">
+              <div class="bp-bieu-tuong">📱</div>
+              <div class="bp-ten">Tiếp cận</div>
+              <div class="bp-so" contenteditable="false">900K</div>
+              <div class="bp-mo-ta">Lượt xem/tháng FB+TT+YT</div>
+            </div>
+            <div class="buoc-pheu">
+              <div class="bp-bieu-tuong">🎯</div>
+              <div class="bp-ten">Lead</div>
+              <div class="bp-so" contenteditable="false">600–900</div>
+              <div class="bp-mo-ta">Lead/tháng hoàn toàn hữu cơ</div>
+              <div class="bp-ty-le tot">Hữu cơ 100%</div>
+            </div>
+            <div class="buoc-pheu">
+              <div class="bp-bieu-tuong">💬</div>
+              <div class="bp-ten">Lead đủ điều kiện</div>
+              <div class="bp-so" contenteditable="false">180–270</div>
+              <div class="bp-mo-ta">Lead đủ chuẩn/tháng</div>
+              <div class="bp-ty-le tam-duoc">Chuyển đổi 30%</div>
+            </div>
+            <div class="buoc-pheu">
+              <div class="bp-bieu-tuong">📞</div>
+              <div class="bp-ten">Tư vấn</div>
+              <div class="bp-so" contenteditable="false">54–81</div>
+              <div class="bp-mo-ta">Sales tiếp cận đủ chuẩn/tháng</div>
+              <div class="bp-ty-le tam-duoc">Chuyển đổi 30%</div>
+            </div>
+            <div class="buoc-pheu">
+              <div class="bp-bieu-tuong">🎓</div>
+              <div class="bp-ten">Đăng ký</div>
+              <div class="bp-so" contenteditable="false">16–24</div>
+              <div class="bp-mo-ta">Học viên đăng ký/tháng</div>
+              <div class="bp-ty-le tot">Chuyển đổi 30%</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="ba-cot" style="gap:14px;">
+            <div style="font-size:13px;color:var(--text-3);">
+              <strong style="color:var(--navy);">Nga Nguyễn</strong> phụ trách tạo lượng tiếp cận và lead hữu cơ qua nội dung FB, TikTok, YouTube. Mục tiêu: 3–5 video/tuần có nội dung rõ ràng.
+            </div>
+            <div style="font-size:13px;color:var(--text-3);">
+              <strong style="color:var(--navy);">Thảo Nhi</strong> sở hữu toàn bộ phễu từ Lead đến Lead đủ điều kiện. Quản lý trang đích, theo dõi số liệu, chấm điểm lead và báo cáo chi phí/học viên hàng tuần.
+            </div>
+            <div style="font-size:13px;color:var(--text-3);">
+              <strong style="color:var(--navy);">Việt Hưng + 2 Sales mới</strong> phụ trách từ tư vấn đến đăng ký. Mỗi lead đủ chuẩn phải được gọi trong 2 giờ. Tỷ lệ chốt mục tiêu ≥ 30%.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CỘT MỐC & BUỔI SPRINT -->
+    <div class="hai-cot">
+      <div>
+        <div class="nhan-phan">Cột mốc quan trọng</div>
+        <div class="dong-thoi-gian">
+          <div class="the-su-kien">
+            <div class="su-kien-cham cham-s1"></div>
+            <div class="su-kien-ngay" contenteditable="false">Tuần 1 · Tháng 4</div>
+            <div class="su-kien-tieu-de" contenteditable="false">Khởi động Sprint 1 · Hoàn thiện outline 10 buổi REX Certified</div>
+            <div class="su-kien-mo-ta" contenteditable="false">Coach Duy + Claude xây outline. Vũ Hiếu setup bảng Sprint. Không có bước này, toàn bộ lịch trình bị trễ.</div>
+          </div>
+          <div class="the-su-kien">
+            <div class="su-kien-cham cham-vang"></div>
+            <div class="su-kien-ngay" contenteditable="false">Cuối Tháng 4</div>
+            <div class="su-kien-tieu-de" contenteditable="false">Cấp I ra mắt · 5 slide đầu xong · 20 người đăng ký</div>
+            <div class="su-kien-mo-ta" contenteditable="false">Kích hoạt Cấp I. Publish case study 300 tỷ doanh số. Bắt đầu tuyển sinh.</div>
+          </div>
+          <div class="the-su-kien">
+            <div class="su-kien-cham cham-vang"></div>
+            <div class="su-kien-ngay" contenteditable="false">15 Tháng 5</div>
+            <div class="su-kien-tieu-de" contenteditable="false">Hết hạn Early Bird · Mục tiêu 40+ người chốt</div>
+            <div class="su-kien-mo-ta" contenteditable="false">Nếu dưới 35 người: kích hoạt kế hoạch dự phòng ngay lập tức.</div>
+          </div>
+          <div class="the-su-kien">
+            <div class="su-kien-cham cham-vang"></div>
+            <div class="su-kien-ngay" contenteditable="false">31 Tháng 5</div>
+            <div class="su-kien-tieu-de" contenteditable="false">50 học viên đã thanh toán · 10 slide REX Certified sẵn sàng</div>
+            <div class="su-kien-mo-ta" contenteditable="false">Chốt danh sách Lớp 1. Vũ Hiếu kiểm tra giữa kỳ Sprint với Coach Duy.</div>
+          </div>
+          <div class="the-su-kien">
+            <div class="su-kien-cham cham-s1"></div>
+            <div class="su-kien-ngay" contenteditable="false">Tuần 1 · Tháng 6</div>
+            <div class="su-kien-tieu-de" contenteditable="false">🎯 Khai giảng REX Certified · Buổi 1</div>
+            <div class="su-kien-mo-ta" contenteditable="false">Ngày quan trọng nhất. Toàn team chuẩn bị hoàn hảo. Coach Duy giảng dạy.</div>
+          </div>
+          <div class="the-su-kien">
+            <div class="su-kien-cham cham-s1"></div>
+            <div class="su-kien-ngay" contenteditable="false">Cuối Tháng 6</div>
+            <div class="su-kien-tieu-de" contenteditable="false">🏆 Đánh giá Sprint 1 · Lễ trao chứng chỉ · Mở đăng ký Lớp 2</div>
+            <div class="su-kien-mo-ta" contenteditable="false">Sự kiện marketing quan trọng nhất. Thu 5+ case study số liệu. Họp tổng kết toàn team.</div>
+          </div>
+          <div class="the-su-kien">
+            <div class="su-kien-cham cham-s2"></div>
+            <div class="su-kien-ngay" contenteditable="false">Tuần 1 · Tháng 7</div>
+            <div class="su-kien-tieu-de" contenteditable="false">Khởi động Sprint 2 · Tuyển sinh Lớp 2 · Bắt đầu xây Cấp III</div>
+            <div class="su-kien-mo-ta" contenteditable="false">Áp dụng bài học từ Sprint 1. Vũ Hiếu dẫn buổi lập kế hoạch Sprint.</div>
+          </div>
+          <div class="the-su-kien">
+            <div class="su-kien-cham cham-navy"></div>
+            <div class="su-kien-ngay" contenteditable="false">Tháng 9</div>
+            <div class="su-kien-tieu-de" contenteditable="false">⭐ REX Senior (Cấp III) Khai giảng · Đánh giá Sprint 2</div>
+            <div class="su-kien-mo-ta" contenteditable="false">Điều kiện: 15+ cựu học viên Cấp II quan tâm. Kết thúc Sprint 2. Lập kế hoạch Quý 4.</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="nhan-phan">Nhịp vận hành · Các buổi Sprint</div>
+        <div class="luoi-nghi-le">
+          <div class="the-nl nl-hang-ngay">
+            <div class="nl-bieu-tuong">☀️</div>
+            <div class="nl-ten">Họp đứng hàng ngày</div>
+            <div class="nl-tan-suat">Hàng ngày · 9:00</div>
+            <div class="nl-chi-tiet">Vũ Hiếu dẫn. 3 câu hỏi: Hôm qua làm gì? Hôm nay làm gì? Có vướng mắc không? Tối đa 10 phút qua nhóm chat, không họp trực tiếp.</div>
+          </div>
+          <div class="the-nl nl-hang-tuan">
+            <div class="nl-bieu-tuong">📊</div>
+            <div class="nl-ten">Kiểm tra hàng tuần</div>
+            <div class="nl-tan-suat">Thứ Hai · 9:30</div>
+            <div class="nl-chi-tiet">Vũ Hiếu tổng hợp 1 trang KPI. CEO nhận báo cáo, không tham dự họp. Vấn đề được gắn cờ → CEO xử lý trong 24 giờ.</div>
+          </div>
+          <div class="the-nl nl-hang-thang">
+            <div class="nl-bieu-tuong">📈</div>
+            <div class="nl-ten">Kiểm điểm kinh doanh tháng</div>
+            <div class="nl-tan-suat">Cuối tháng · 60 phút</div>
+            <div class="nl-chi-tiet">CEO tham dự. Xem xét P&L, phễu tuyển sinh, NPS. Quyết định điều chỉnh chiến lược tháng tiếp theo.</div>
+          </div>
+          <div class="the-nl nl-sprint">
+            <div class="nl-bieu-tuong">🔄</div>
+            <div class="nl-ten">Họp tổng kết Sprint</div>
+            <div class="nl-tan-suat">Cuối mỗi Sprint · 90 phút</div>
+            <div class="nl-chi-tiet">Toàn team. Điều gì hiệu quả? Điều gì chưa? Cần thay đổi gì? Kết quả: Danh sách công việc Sprint kế tiếp đã điều chỉnh.</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="nhan-phan">Trưởng Sprint · Vũ Hiếu</div>
+          <div class="the">
+            <div class="the-than">
+              <div class="thong-bao tb-vang" style="margin-bottom:14px;">
+                <div class="tb-icon">⚡</div>
+                <div><strong>Vũ Hiếu</strong> là Trưởng Sprint kiêm Sales. Vai trò này đảm bảo team không lạc hướng, không thiếu thông tin, không bỏ lỡ deadline. CEO chỉ nhận báo cáo từ Vũ Hiếu.</div>
+              </div>
+              <div style="font-size:13px;color:var(--text-2);line-height:1.9;">
+                → Dẫn họp đứng hàng ngày và kiểm tra tuần<br>
+                → Duy trì bảng công việc Sprint và bảng Kanban<br>
+                → Gỡ vướng mọi vấn đề của team trong 24 giờ<br>
+                → Đảm bảo mọi thành viên biết ưu tiên của tuần<br>
+                → Gửi báo cáo 1 trang cho CEO mỗi thứ Hai<br>
+                → Sales: 15 cuộc gọi tư vấn/tuần song song vai trò Trưởng Sprint
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     TRANG 2: SPRINT 1
+     ══════════════════════════════════════════════════════════ -->
+<div class="trang" id="trang-sprint-1">
+  <div class="phat-bieu">
+    <div class="pb-nhan">Sprint 1 · Tháng 4–6/2026 · 90 ngày</div>
+    <div class="pb-tieu-de">Xây nền & <span>Khai giảng</span></div>
+    <div class="pb-mo-ta">Trưởng Sprint: Vũ Hiếu · Ngày đánh giá Sprint: 30/6/2026</div>
+    <div class="chi-so-nhanh">
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">50+</div><div class="csn-nhan">Học viên Cấp II mục tiêu</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">10/10</div><div class="csn-nhan">Slide REX Certified</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">≥70</div><div class="csn-nhan">Điểm NPS mục tiêu</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">~900tr</div><div class="csn-nhan">Doanh thu Sprint 1</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">5+</div><div class="csn-nhan">Case study số liệu</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">30/6</div><div class="csn-nhan">Ngày đánh giá Sprint</div></div>
+    </div>
+  </div>
+
+  <div class="noi-dung">
+    <div class="mb-28">
+      <div class="nhan-phan">OKR Sprint 1 · Mục tiêu & Kết quả then chốt</div>
+
+      <div class="okr-muc-tieu">
+        <div class="okr-o"><span class="okr-nhan">M1</span><span contenteditable="false">Xây dựng và khai giảng lớp REX Certified với chất lượng cao nhất</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ1</span><span contenteditable="false">Hoàn thành 10/10 slide buổi học REX Certified trước ngày 31/5</span><span class="kr-phu-trach">Coach Duy + Claude</span><span class="kr-muc-tieu" contenteditable="false">31/5</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ2</span><span contenteditable="false">50+ học viên đã thanh toán trước ngày khai giảng</span><span class="kr-phu-trach">Việt Hưng + Sales</span><span class="kr-muc-tieu" contenteditable="false">50 HV</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ3</span><span contenteditable="false">Điểm NPS cuối lớp đạt ≥ 70/100</span><span class="kr-phu-trach">Thu Thảo + Coach Duy</span><span class="kr-muc-tieu" contenteditable="false">NPS ≥ 70</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ4</span><span contenteditable="false">10 buổi Zoom diễn ra đúng lịch, không bị trì hoãn</span><span class="kr-phu-trach">Thu Thảo</span><span class="kr-muc-tieu" contenteditable="false">100%</span></div>
+      </div>
+
+      <div class="okr-muc-tieu">
+        <div class="okr-o"><span class="okr-nhan">M2</span><span contenteditable="false">Kích hoạt Cấp I và xây dựng nguồn học viên bền vững</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ1</span><span contenteditable="false">REX Foundation (13 module) chuẩn hóa thương hiệu REX và ra mắt trước 30/4</span><span class="kr-phu-trach">Nga Nguyễn + Ninh Hoàn</span><span class="kr-muc-tieu" contenteditable="false">30/4</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ2</span><span contenteditable="false">Trang đích REX thu ≥ 200 form đăng ký tư vấn trong tháng 4–5</span><span class="kr-phu-trach">Thảo Nhi</span><span class="kr-muc-tieu" contenteditable="false">200 leads</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ3</span><span contenteditable="false">Publish case study 300 tỷ doanh số đầy đủ số liệu trước/sau</span><span class="kr-phu-trach">Nga + Ninh Hoàn</span><span class="kr-muc-tieu" contenteditable="false">Cuối T4</span></div>
+      </div>
+
+      <div class="okr-muc-tieu">
+        <div class="okr-o"><span class="okr-nhan">M3</span><span contenteditable="false">Thiết lập hệ thống vận hành REX chạy không cần CEO xử lý thủ công</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ1</span><span contenteditable="false">Bảng công việc Sprint và Kanban được Vũ Hiếu duy trì mỗi ngày</span><span class="kr-phu-trach">Vũ Hiếu</span><span class="kr-muc-tieu" contenteditable="false">Hàng ngày</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ2</span><span contenteditable="false">Báo cáo tuần 1 trang gửi CEO đúng mỗi thứ Hai lúc 9:00</span><span class="kr-phu-trach">Vũ Hiếu</span><span class="kr-muc-tieu" contenteditable="false">100%</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ3</span><span contenteditable="false">100% phản hồi học viên được xử lý trong 24 giờ</span><span class="kr-phu-trach">Thu Thảo + CSKH</span><span class="kr-muc-tieu" contenteditable="false">&lt;24 giờ</span></div>
+      </div>
+    </div>
+
+    <div class="mb-28">
+      <div class="nhan-phan">Danh sách công việc Sprint 1 · Từng tuần</div>
+      <div class="the the-than-p0">
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+          <table class="bang-sprint">
+            <thead>
+              <tr>
+                <th style="width:100px;">Tuần</th>
+                <th style="width:130px;">Giai đoạn</th>
+                <th>Kết quả bàn giao chính</th>
+                <th style="width:160px;">Phụ trách chính</th>
+                <th style="width:130px;">KPI tuần</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="nhan-tuan t-s1">T1 · T4</span></td>
+                <td contenteditable="false">Khởi động & Cài đặt</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">Outline 10 buổi REX Certified hoàn chỉnh (Coach Duy + Claude)</div>
+                  <div class="giao-pham" contenteditable="false">Vũ Hiếu setup bảng Sprint, phân công nhiệm vụ toàn team</div>
+                  <div class="giao-pham" contenteditable="false">Trang đích REX ra mắt (Thảo Nhi)</div>
+                  <div class="giao-pham" contenteditable="false">Việt Hưng bắt đầu liên hệ lại 100% cựu học viên TTA ngành BĐS</div>
+                </td>
+                <td><div class="chip-nguoi">Coach Duy</div><div class="chip-nguoi" style="margin-top:4px;">Vũ Hiếu</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">Outline xong, Bảng Sprint live, 10 form đầu tiên</td>
+              </tr>
+              <tr>
+                <td><span class="nhan-tuan t-s1">T2 · T4</span></td>
+                <td contenteditable="false">Xây nội dung</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">Slide buổi 1 & 2 REX Certified hoàn chỉnh</div>
+                  <div class="giao-pham" contenteditable="false">Nga Nguyễn: Nội dung BĐS có lời kêu gọi về REX — 3 bài/tuần</div>
+                  <div class="giao-pham" contenteditable="false">Ninh Hoàn + Nga: Quay video case study 300 tỷ</div>
+                  <div class="giao-pham" contenteditable="false">Việt Hưng: 20 cuộc gọi cựu học viên TTA ngành BĐS</div>
+                </td>
+                <td><div class="chip-nguoi">Coach Duy</div><div class="chip-nguoi" style="margin-top:4px;">Nga Nguyễn</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">2 slide xong, 3 bài đăng, 5 người quan tâm</td>
+              </tr>
+              <tr>
+                <td><span class="nhan-tuan t-s1">T3–4 · T4</span></td>
+                <td contenteditable="false">Ra mắt Cấp I</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">REX Foundation (Cấp I) ra mắt — 13 module chuẩn hóa xong</div>
+                  <div class="giao-pham" contenteditable="false">Case study 300 tỷ publish trên FB + TikTok</div>
+                  <div class="giao-pham" contenteditable="false">Slide buổi 3, 4, 5 REX Certified</div>
+                  <div class="giao-pham" contenteditable="false">Thảo Nhi: Báo cáo phễu đầu tiên — chi phí/học viên</div>
+                </td>
+                <td><div class="chip-nguoi">Nga + Ninh</div><div class="chip-nguoi" style="margin-top:4px;">Thảo Nhi</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">Cấp I live, Case study phát hành, 20 đăng ký</td>
+              </tr>
+              <tr>
+                <td><span class="nhan-tuan t-s1">T1–2 · T5</span></td>
+                <td contenteditable="false">Đẩy mạnh tuyển sinh</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">Slide buổi 6, 7, 8 — bao gồm module tài chính</div>
+                  <div class="giao-pham" contenteditable="false">Việt Hưng + Sales mới: Tư vấn REX Certified — mục tiêu 40 người chốt</div>
+                  <div class="giao-pham" contenteditable="false">Hết hạn Early Bird 15/5 — ưu đãi trả góp</div>
+                  <div class="giao-pham" contenteditable="false">Thu Thảo: Quy trình tiếp nhận học viên, Group cựu học viên</div>
+                </td>
+                <td><div class="chip-nguoi">Việt Hưng</div><div class="chip-nguoi" style="margin-top:4px;">Đội Sales</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">40+ xác nhận, Đóng Early Bird</td>
+              </tr>
+              <tr>
+                <td><span class="nhan-tuan t-giua">T3–4 · T5</span></td>
+                <td contenteditable="false">Hoàn thiện chuẩn bị</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">Slide buổi 9 & 10 hoàn chỉnh</div>
+                  <div class="giao-pham" contenteditable="false">50 học viên thanh toán xong — danh sách Lớp 1 chốt</div>
+                  <div class="giao-pham" contenteditable="false">Gửi bộ chào đón đến 100% học viên (Thu Thảo)</div>
+                  <div class="giao-pham" contenteditable="false">Ninh Hoàn: Thiết kế chứng chỉ REX Certified bản cuối</div>
+                </td>
+                <td><div class="chip-nguoi">Coach Duy</div><div class="chip-nguoi" style="margin-top:4px;">Thu Thảo</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">50 đã trả tiền, 10 slide xong, Bộ kit sẵn sàng</td>
+              </tr>
+              <tr>
+                <td><span class="nhan-tuan t-s1">T1–4 · T6</span></td>
+                <td contenteditable="false">🎯 Triển khai lớp học</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">10 buổi Zoom REX Certified — Coach Duy giảng Thứ 3/Thứ 5 lúc 20:00</div>
+                  <div class="giao-pham" contenteditable="false">Ninh Hoàn: Chỉnh sửa clip sau mỗi buổi → Nga đăng trong 48 giờ</div>
+                  <div class="giao-pham" contenteditable="false">Thu Thảo: Thu nhật ký thực hành hàng tuần, theo dõi tiến độ học viên</div>
+                  <div class="giao-pham" contenteditable="false">🏆 Cuối T6: Lễ trao chứng chỉ + Đánh giá Sprint 1 + Họp tổng kết</div>
+                </td>
+                <td><div class="chip-nguoi">Coach Duy</div><div class="chip-nguoi" style="margin-top:4px;">Vũ Hiếu</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">NPS ≥70, 5+ case study, Lớp 2: 20 đăng ký trước</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="hai-cot">
+      <div>
+        <div class="nhan-phan">Doanh thu Sprint 1</div>
+        <div class="the the-than-p0">
+          <div class="cuon-bang">
+            <table class="bang-tai-chinh">
+              <thead><tr><th>Nguồn</th><th>Số HV</th><th>Giá BQ</th><th>Doanh thu</th></tr></thead>
+              <tbody>
+                <tr class="nhom"><td colspan="4">Doanh thu</td></tr>
+                <tr><td>REX Foundation (Cấp I)</td><td contenteditable="false">30</td><td contenteditable="false">5.5tr</td><td class="tc-xanh" contenteditable="false">165tr</td></tr>
+                <tr><td>REX Certified Lớp 1</td><td contenteditable="false">50</td><td contenteditable="false">16.5tr</td><td class="tc-xanh" contenteditable="false">825tr</td></tr>
+                <tr><td>Giảm giá Early Bird (–10%)</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–94tr</td></tr>
+                <tr class="tong"><td>Tổng doanh thu thuần</td><td contenteditable="false">80</td><td>—</td><td contenteditable="false">896tr</td></tr>
+                <tr class="nhom"><td colspan="4">Chi phí Sprint 1</td></tr>
+                <tr><td>Nhân sự phụ trội REX</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–160tr</td></tr>
+                <tr><td>Ấn phẩm + chứng chỉ + bộ kit</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–25tr</td></tr>
+                <tr><td>Công nghệ + công cụ</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–10tr</td></tr>
+                <tr><td>Chuyên gia khách mời</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–20tr</td></tr>
+                <tr class="tong"><td><strong>Lợi nhuận gộp Sprint 1</strong></td><td>—</td><td contenteditable="false"><strong>76%</strong></td><td contenteditable="false"><strong>681tr</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="nhan-phan">Điều kiện thành công Sprint 1</div>
+        <div class="the">
+          <div class="the-than">
+            <div class="thong-bao tb-xanh">
+              <div class="tb-icon">✅</div>
+              <div><strong>Sprint 1 thành công khi:</strong> 50 học viên tốt nghiệp, NPS ≥ 70, có ít nhất 5 case study với số liệu thực tế, và đã có ≥ 20 đăng ký sớm cho Lớp 2.</div>
+            </div>
+            <div class="thong-bao tb-vang">
+              <div class="tb-icon">⚠️</div>
+              <div><strong>Kế hoạch dự phòng:</strong> Nếu đến 15/5 chỉ 30 người chốt → giảm mục tiêu xuống 35 học viên, vẫn khai giảng đúng lịch. Lớp nhỏ hơn = chất lượng cao hơn = case study mạnh hơn cho Lớp 2.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     TRANG 3: SPRINT 2
+     ══════════════════════════════════════════════════════════ -->
+<div class="trang" id="trang-sprint-2">
+  <div class="phat-bieu" style="background:linear-gradient(135deg,#0F1C35,#162240);">
+    <div class="pb-nhan">Sprint 2 · Tháng 7–9/2026 · 90 ngày</div>
+    <div class="pb-tieu-de">Tăng tốc & <span>Mở rộng</span></div>
+    <div class="pb-mo-ta">Điều kiện vào: Sprint 1 hoàn thành với NPS ≥ 70 và 5+ case study · Ngày đánh giá: 30/9/2026</div>
+    <div class="chi-so-nhanh">
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">50+</div><div class="csn-nhan">Học viên Cấp II Lớp 2</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">15</div><div class="csn-nhan">Học viên REX Senior</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">≥75</div><div class="csn-nhan">Điểm NPS mục tiêu</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">~800tr</div><div class="csn-nhan">Doanh thu Sprint 2</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">2 Sales</div><div class="csn-nhan">Đã onboard đầy đủ</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">30/9</div><div class="csn-nhan">Ngày đánh giá Sprint</div></div>
+    </div>
+  </div>
+
+  <div class="noi-dung">
+    <div class="mb-28">
+      <div class="nhan-phan">OKR Sprint 2 · Mục tiêu & Kết quả then chốt</div>
+      <div class="okr-muc-tieu">
+        <div class="okr-o"><span class="okr-nhan">M1</span><span contenteditable="false">Vận hành REX Certified Lớp 2 và khai giảng REX Senior (Cấp III)</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ1</span><span contenteditable="false">REX Certified Lớp 2 khai giảng tháng 8 với ≥ 50 học viên</span><span class="kr-phu-trach">Việt Hưng + Sales</span><span class="kr-muc-tieu" contenteditable="false">50 học viên</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ2</span><span contenteditable="false">REX Senior (Cấp III) khai giảng tháng 9 với 15 học viên tuyển chọn</span><span class="kr-phu-trach">Coach Duy + Vũ Hiếu</span><span class="kr-muc-tieu" contenteditable="false">15 học viên</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ3</span><span contenteditable="false">Điểm NPS cả hai lớp đạt ≥ 75/100</span><span class="kr-phu-trach">Thu Thảo</span><span class="kr-muc-tieu" contenteditable="false">NPS ≥ 75</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ4</span><span contenteditable="false">Tỷ lệ cựu học viên Lớp 1 lên Cấp III ≥ 30%</span><span class="kr-phu-trach">Việt Hưng</span><span class="kr-muc-tieu" contenteditable="false">15 người</span></div>
+      </div>
+      <div class="okr-muc-tieu">
+        <div class="okr-o"><span class="okr-nhan">M2</span><span contenteditable="false">Mở rộng kênh tuyển sinh — giảm chi phí/học viên, tăng tỷ lệ chuyển đổi</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ1</span><span contenteditable="false">Chi phí/học viên giảm xuống ≤ 2 triệu (từ kênh hữu cơ)</span><span class="kr-phu-trach">Thảo Nhi</span><span class="kr-muc-tieu" contenteditable="false">≤2tr/HV</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ2</span><span contenteditable="false">Tỷ lệ chuyển đổi từ tư vấn sang đăng ký tăng lên ≥ 35%</span><span class="kr-phu-trach">Việt Hưng + Sales</span><span class="kr-muc-tieu" contenteditable="false">≥35%</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ3</span><span contenteditable="false">10+ video case study từ cựu học viên Lớp 1 được đăng tải</span><span class="kr-phu-trach">Nga Nguyễn + Ninh Hoàn</span><span class="kr-muc-tieu" contenteditable="false">10 video</span></div>
+      </div>
+      <div class="okr-muc-tieu">
+        <div class="okr-o"><span class="okr-nhan">M3</span><span contenteditable="false">Xây dựng kênh nội dung REX dẫn đầu ngành BĐS Việt Nam</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ1</span><span contenteditable="false">Kênh YouTube REX đạt 5.000 người đăng ký</span><span class="kr-phu-trach">Nga Nguyễn</span><span class="kr-muc-tieu" contenteditable="false">5K người đăng ký</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ2</span><span contenteditable="false">1 video/tuần dài ≥ 10 phút đạt ≥ 10.000 lượt xem</span><span class="kr-phu-trach">Coach Duy + Ninh Hoàn</span><span class="kr-muc-tieu" contenteditable="false">10K lượt xem</span></div>
+        <div class="okr-kr"><span class="kr-so">KQ3</span><span contenteditable="false">TikTok REX đạt 20.000 người theo dõi</span><span class="kr-phu-trach">Nga Nguyễn</span><span class="kr-muc-tieu" contenteditable="false">20K theo dõi</span></div>
+      </div>
+    </div>
+
+    <div class="mb-28">
+      <div class="nhan-phan">Danh sách công việc Sprint 2 · Từng tuần</div>
+      <div class="the the-than-p0">
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+          <table class="bang-sprint">
+            <thead>
+              <tr>
+                <th style="width:100px;">Tuần</th>
+                <th style="width:130px;">Giai đoạn</th>
+                <th>Kết quả bàn giao chính</th>
+                <th style="width:160px;">Phụ trách chính</th>
+                <th style="width:130px;">KPI tuần</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="nhan-tuan t-s2">T1 · T7</span></td>
+                <td contenteditable="false">Khởi động Sprint 2</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">Lập kế hoạch Sprint 2 — Vũ Hiếu dẫn, áp dụng bài học từ Sprint 1</div>
+                  <div class="giao-pham" contenteditable="false">Đăng 10+ video case study từ cựu học viên Lớp 1</div>
+                  <div class="giao-pham" contenteditable="false">Mở đăng ký chính thức Lớp 2 + Cấp III</div>
+                  <div class="giao-pham" contenteditable="false">Thảo Nhi: Tối ưu trang đích dựa trên số liệu Sprint 1</div>
+                </td>
+                <td><div class="chip-nguoi">Vũ Hiếu</div><div class="chip-nguoi" style="margin-top:4px;">Nga + Ninh</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">Bảng Sprint live, 10 cases đăng, 15 đăng ký sớm Lớp 2</td>
+              </tr>
+              <tr>
+                <td><span class="nhan-tuan t-s2">T2–3 · T7</span></td>
+                <td contenteditable="false">Mở rộng nội dung</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">Outline + 5 slide đầu REX Senior (Cấp III)</div>
+                  <div class="giao-pham" contenteditable="false">Việt Hưng + 2 Sales mới: Tiếp cận toàn bộ cựu học viên Lớp 1 về Cấp III</div>
+                  <div class="giao-pham" contenteditable="false">Nga: Kênh YouTube REX — 2 video dài/tuần từ buổi học</div>
+                  <div class="giao-pham" contenteditable="false">2 Sales mới: Onboard xong, bắt đầu gọi lead độc lập</div>
+                </td>
+                <td><div class="chip-nguoi">Coach Duy</div><div class="chip-nguoi" style="margin-top:4px;">Việt Hưng</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">30 HV Lớp 2 chốt, 10 HV Cấp III xác nhận</td>
+              </tr>
+              <tr>
+                <td><span class="nhan-tuan t-s2">T4 · T7</span></td>
+                <td contenteditable="false">Trước khai giảng</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">50 học viên Lớp 2 thanh toán — danh sách chốt</div>
+                  <div class="giao-pham" contenteditable="false">Slide REX Senior: 10/10 buổi hoàn chỉnh</div>
+                  <div class="giao-pham" contenteditable="false">Thu Thảo: Bộ chào đón Lớp 2 gửi 100% học viên</div>
+                </td>
+                <td><div class="chip-nguoi">Việt Hưng</div><div class="chip-nguoi" style="margin-top:4px;">Thu Thảo</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">50 HV Lớp 2 đã trả tiền, 15 HV Cấp III chốt</td>
+              </tr>
+              <tr>
+                <td><span class="nhan-tuan t-s2">T1–4 · T8</span></td>
+                <td contenteditable="false">🚀 Khai giảng kép</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">REX Certified Lớp 2 khai giảng — Coach Duy giảng dạy</div>
+                  <div class="giao-pham" contenteditable="false">Ninh + Nga: Clip mỗi buổi học → đăng trong 48 giờ</div>
+                  <div class="giao-pham" contenteditable="false">Việt Hưng: Đăng ký sớm Cấp III — mục tiêu 20 leads</div>
+                </td>
+                <td><div class="chip-nguoi">Coach Duy</div><div class="chip-nguoi" style="margin-top:4px;">Vũ Hiếu</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">Lớp 2 đang chạy, NPS tuần ≥ 70</td>
+              </tr>
+              <tr>
+                <td><span class="nhan-tuan t-s2">T1–4 · T9</span></td>
+                <td contenteditable="false">🔄 Khai giảng Cấp III & Tổng kết</td>
+                <td>
+                  <div class="giao-pham" contenteditable="false">REX Senior (Cấp III) khai giảng — 15 học viên tuyển chọn</div>
+                  <div class="giao-pham" contenteditable="false">Lớp 2 hoàn thành — Lễ trao chứng chỉ</div>
+                  <div class="giao-pham" contenteditable="false">Đánh giá Sprint 2 — Vũ Hiếu trình bày kết quả toàn team</div>
+                  <div class="giao-pham" contenteditable="false">Kế toán: Báo cáo P&L 6 tháng đầy đủ</div>
+                </td>
+                <td><div class="chip-nguoi">Coach Duy</div><div class="chip-nguoi" style="margin-top:4px;">Vũ Hiếu</div></td>
+                <td style="font-size:12px;color:var(--text-3);" contenteditable="false">Cấp III ra mắt, Lớp 2 NPS ≥75, Kế hoạch Q4 phác thảo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="hai-cot">
+      <div>
+        <div class="nhan-phan">Doanh thu Sprint 2</div>
+        <div class="the the-than-p0">
+          <div class="cuon-bang">
+            <table class="bang-tai-chinh">
+              <thead><tr><th>Nguồn</th><th>Số HV</th><th>Giá BQ</th><th>Doanh thu</th></tr></thead>
+              <tbody>
+                <tr class="nhom"><td colspan="4">Doanh thu</td></tr>
+                <tr><td>REX Foundation tiếp tục</td><td contenteditable="false">40</td><td contenteditable="false">5.5tr</td><td class="tc-xanh" contenteditable="false">220tr</td></tr>
+                <tr><td>REX Certified Lớp 2</td><td contenteditable="false">50</td><td contenteditable="false">17tr</td><td class="tc-xanh" contenteditable="false">850tr</td></tr>
+                <tr><td>REX Senior (Cấp III)</td><td contenteditable="false">15</td><td contenteditable="false">28tr</td><td class="tc-xanh" contenteditable="false">420tr</td></tr>
+                <tr><td>Giảm giá / Combo</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–90tr</td></tr>
+                <tr class="tong"><td>Tổng doanh thu thuần</td><td contenteditable="false">105</td><td>—</td><td contenteditable="false">1,400tr</td></tr>
+                <tr class="nhom"><td colspan="4">Chi phí Sprint 2</td></tr>
+                <tr><td>Nhân sự (thêm 2 sales)</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–240tr</td></tr>
+                <tr><td>Marketing + nội dung mở rộng</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–50tr</td></tr>
+                <tr><td>Vận hành + công nghệ</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–30tr</td></tr>
+                <tr class="tong"><td><strong>Lợi nhuận gộp Sprint 2</strong></td><td>—</td><td contenteditable="false"><strong>74%</strong></td><td contenteditable="false"><strong>1,080tr</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="nhan-phan">Điều kiện bắt buộc để khai giảng Cấp III</div>
+        <div class="the">
+          <div class="the-than">
+            <div class="thong-bao tb-xanh">
+              <div class="tb-icon">🟢</div>
+              <div><strong>Phải có đủ 3 điều kiện này mới khai giảng Cấp III:</strong></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px;">
+              <div style="display:flex;gap:10px;align-items:flex-start;font-size:13px;">
+                <span style="color:var(--s1);font-size:20px;line-height:1;">✓</span>
+                <div><strong>Điểm NPS Sprint 1 ≥ 70</strong> — Chất lượng Lớp 1 đủ tốt để làm bằng chứng xã hội thu hút Lớp 2.</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;font-size:13px;">
+                <span style="color:var(--s1);font-size:20px;line-height:1;">✓</span>
+                <div><strong>5+ case study có số liệu thực</strong> — Vũ khí marketing chủ lực để tuyển Lớp 2 và Cấp III.</div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start;font-size:13px;">
+                <span style="color:var(--s1);font-size:20px;line-height:1;">✓</span>
+                <div><strong>15+ cựu học viên Lớp 1 muốn lên Cấp III</strong> — Chưa đủ số này, dời Cấp III sang Quý 4, tập trung Lớp 2.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     TRANG 4: VẬN HÀNH TEAM
+     ══════════════════════════════════════════════════════════ -->
+<div class="trang" id="trang-team">
+  <div class="phat-bieu">
+    <div class="pb-nhan">Vận hành Team · 9 thành viên + 2 Bán thời gian</div>
+    <div class="pb-tieu-de">Hệ thống <span>Vận hành</span></div>
+    <div class="pb-mo-ta">Phân công trách nhiệm · KPI cá nhân · Cấu trúc báo cáo</div>
+    <div class="chi-so-nhanh">
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">9</div><div class="csn-nhan">Thành viên chính thức</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">2</div><div class="csn-nhan">CSKH bán thời gian</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">+2</div><div class="csn-nhan">Sales đang tuyển dụng</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">1 trang</div><div class="csn-nhan">Báo cáo tuần</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">Thứ Hai</div><div class="csn-nhan">Deadline báo cáo</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">24 giờ</div><div class="csn-nhan">SLA xử lý vướng mắc</div></div>
+    </div>
+  </div>
+
+  <div class="noi-dung">
+
+    <div class="mb-28">
+      <div class="nhan-phan">Danh sách thành viên · Vai trò & KPI</div>
+      <div class="luoi-thanh-vien">
+
+        <div class="the-tv">
+          <div class="tv-dau"><div class="avatar av-ceo">CD</div><div><div class="tv-ten" contenteditable="false">Coach Duy Nguyễn</div><div class="tv-chuc-vu">CEO · KOL · Giảng viên chính REX Certified</div><span class="tv-nhan n-ceo">Nhà sáng lập & CEO</span></div></div>
+          <div class="tv-kpi">
+            <div class="tkpi"><span class="tkpi-nhan">Slide REX Certified</span><span class="tkpi-gia vang" contenteditable="false">10/10 buổi · cuối T5</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Thời gian xây nội dung</span><span class="tkpi-gia" contenteditable="false">1–2 giờ/ngày</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Điểm NPS lớp học</span><span class="tkpi-gia xanh" contenteditable="false">≥ 70/100</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Họp vận hành</span><span class="tkpi-gia" contenteditable="false">≤ 1 giờ/tuần</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Báo cáo nhận</span><span class="tkpi-gia" contenteditable="false">1 trang · Thứ Hai</span></div>
+          </div>
+        </div>
+
+        <div class="the-tv">
+          <div class="tv-dau"><div class="avatar av-sc">VH</div><div><div class="tv-ten" contenteditable="false">Vũ Hiếu</div><div class="tv-chuc-vu">Trưởng Sprint · Sales · Điều phối nội bộ</div><span class="tv-nhan n-sc">Trưởng Sprint</span></div></div>
+          <div class="tv-kpi">
+            <div class="tkpi"><span class="tkpi-nhan">Họp đứng hàng ngày</span><span class="tkpi-gia xanh" contenteditable="false">Dẫn 100%</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Báo cáo tuần → CEO</span><span class="tkpi-gia" contenteditable="false">Thứ Hai 9:00</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Xử lý vướng mắc</span><span class="tkpi-gia" contenteditable="false">≤ 24 giờ</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Cuộc gọi tư vấn/tuần</span><span class="tkpi-gia vang" contenteditable="false">≥ 15 cuộc/tuần</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Học viên chốt cá nhân</span><span class="tkpi-gia xanh" contenteditable="false">10 HV/Sprint</span></div>
+          </div>
+        </div>
+
+        <div class="the-tv">
+          <div class="tv-dau"><div class="avatar av-sales">VHg</div><div><div class="tv-ten" contenteditable="false">Việt Hưng</div><div class="tv-chuc-vu">Trưởng nhóm Sales · Quản lý đội ngũ</div><span class="tv-nhan n-sales">Trưởng Sales</span></div></div>
+          <div class="tv-kpi">
+            <div class="tkpi"><span class="tkpi-nhan">Học viên chốt Sprint 1</span><span class="tkpi-gia vang" contenteditable="false">20 học viên Cấp II</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Tỷ lệ chuyển đổi</span><span class="tkpi-gia xanh" contenteditable="false">≥ 30% tư vấn→đăng ký</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Đào tạo 2 Sales mới</span><span class="tkpi-gia" contenteditable="false">Cuối T6</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Cuộc gọi/tuần</span><span class="tkpi-gia" contenteditable="false">20+/tuần</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Báo cáo pipeline</span><span class="tkpi-gia" contenteditable="false">Thứ Hai 9:00</span></div>
+          </div>
+        </div>
+
+        <div class="the-tv">
+          <div class="tv-dau"><div class="avatar av-mktg">TN</div><div><div class="tv-ten" contenteditable="false">Thảo Nhi</div><div class="tv-chuc-vu">Trưởng Marketing · Hiệu suất · Phễu · Lead đủ chuẩn</div><span class="tv-nhan n-mktg">Trưởng Marketing</span></div></div>
+          <div class="tv-kpi">
+            <div class="tkpi"><span class="tkpi-nhan">Trang đích REX</span><span class="tkpi-gia xanh" contenteditable="false">Ra mắt · Tuần 2 T4</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Lead đủ chuẩn/tháng</span><span class="tkpi-gia vang" contenteditable="false">≥ 180 leads</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Chi phí/học viên</span><span class="tkpi-gia" contenteditable="false">≤ 2tr/học viên</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Báo cáo phễu</span><span class="tkpi-gia" contenteditable="false">Thứ Hai 9:00</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Thử nghiệm A/B/tháng</span><span class="tkpi-gia xanh" contenteditable="false">≥ 2 thử nghiệm</span></div>
+          </div>
+        </div>
+
+        <div class="the-tv">
+          <div class="tv-dau"><div class="avatar av-cont">NN</div><div><div class="tv-ten" contenteditable="false">Nga Nguyễn</div><div class="tv-chuc-vu">Nội dung & Kênh · FB · TikTok · YouTube</div><span class="tv-nhan n-cont">Trưởng Nội dung</span></div></div>
+          <div class="tv-kpi">
+            <div class="tkpi"><span class="tkpi-nhan">Bài có lời kêu gọi REX/tuần</span><span class="tkpi-gia vang" contenteditable="false">3–5 bài/tuần</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">YouTube Sprint 2</span><span class="tkpi-gia xanh" contenteditable="false">5.000 người đăng ký</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">TikTok Sprint 2</span><span class="tkpi-gia" contenteditable="false">20.000 người theo dõi</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Case study đăng tải</span><span class="tkpi-gia" contenteditable="false">5+ · Cuối T6</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Clip từ buổi học</span><span class="tkpi-gia" contenteditable="false">1 clip/buổi</span></div>
+          </div>
+        </div>
+
+        <div class="the-tv">
+          <div class="tv-dau"><div class="avatar av-edit">NH</div><div><div class="tv-ten" contenteditable="false">Ninh Hoàn</div><div class="tv-chuc-vu">Chỉnh sửa & Quay phim · Hình ảnh</div><span class="tv-nhan n-edit">Biên tập & Video</span></div></div>
+          <div class="tv-kpi">
+            <div class="tkpi"><span class="tkpi-nhan">Thiết kế chứng chỉ REX</span><span class="tkpi-gia xanh" contenteditable="false">Cuối T5</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Bộ chào đón học viên</span><span class="tkpi-gia" contenteditable="false">Cuối T5</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Thời gian xử lý clip</span><span class="tkpi-gia vang" contenteditable="false">≤ 48 giờ</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Video case study</span><span class="tkpi-gia" contenteditable="false">Cuối T4</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Bộ ảnh lễ trao chứng chỉ</span><span class="tkpi-gia" contenteditable="false">Tuần 3 T6</span></div>
+          </div>
+        </div>
+
+        <div class="the-tv">
+          <div class="tv-dau"><div class="avatar av-admin">TT</div><div><div class="tv-ten" contenteditable="false">Thu Thảo</div><div class="tv-chuc-vu">Hành chính & CSKH · Điều phối lớp học</div><span class="tv-nhan n-admin">Hành chính & CSKH</span></div></div>
+          <div class="tv-kpi">
+            <div class="tkpi"><span class="tkpi-nhan">Phản hồi học viên</span><span class="tkpi-gia xanh" contenteditable="false">≤ 4 giờ (100%)</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Nhật ký thực hành đúng hạn</span><span class="tkpi-gia" contenteditable="false">100% học viên/tuần</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Lớp khai giảng đúng lịch</span><span class="tkpi-gia vang" contenteditable="false">100%</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Xử lý khiếu nại</span><span class="tkpi-gia" contenteditable="false">≤ 24 giờ</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Quản lý 2 CSKH bán thời gian</span><span class="tkpi-gia" contenteditable="false">Brief hàng ngày</span></div>
+          </div>
+        </div>
+
+        <div class="the-tv" style="border-style:dashed;border-color:var(--border-2);">
+          <div class="tv-dau"><div class="avatar av-gray">S</div><div><div class="tv-ten" contenteditable="false">2 Sales mới (đang tuyển)</div><div class="tv-chuc-vu">Sales · Báo cáo cho Việt Hưng</div><span class="tv-nhan n-new">Đang tuyển dụng</span></div></div>
+          <div class="tv-kpi">
+            <div class="tkpi"><span class="tkpi-nhan">Onboard hoàn tất</span><span class="tkpi-gia vang" contenteditable="false">Cuối T5</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Theo học Việt Hưng</span><span class="tkpi-gia" contenteditable="false">2 tuần đầu</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">KPI độc lập từ</span><span class="tkpi-gia" contenteditable="false">Tháng 8</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Mục tiêu Sprint 2</span><span class="tkpi-gia xanh" contenteditable="false">15 học viên/người</span></div>
+          </div>
+        </div>
+
+        <div class="the-tv">
+          <div class="tv-dau"><div class="avatar av-gray">KT</div><div><div class="tv-ten" contenteditable="false">Kế toán</div><div class="tv-chuc-vu">Tài chính · Báo cáo P&L · Hóa đơn</div><span class="tv-nhan" style="background:rgba(74,85,104,0.1);color:#4A5568;">Tài chính</span></div></div>
+          <div class="tv-kpi">
+            <div class="tkpi"><span class="tkpi-nhan">Báo cáo P&L</span><span class="tkpi-gia vang" contenteditable="false">Cuối tháng</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Xuất hóa đơn học phí</span><span class="tkpi-gia xanh" contenteditable="false">Trong 48 giờ</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Báo cáo dòng tiền</span><span class="tkpi-gia" contenteditable="false">Hàng tuần</span></div>
+            <div class="tkpi"><span class="tkpi-nhan">Quyết toán Sprint</span><span class="tkpi-gia" contenteditable="false">Cuối T6 + T9</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RACI -->
+    <div class="mb-28">
+      <div class="nhan-phan">Ma trận RACI · Phân định trách nhiệm rõ ràng</div>
+      <div class="the the-than-p0">
+        <div class="raci-cuon">
+          <table class="bang-raci">
+            <thead>
+              <tr>
+                <th>Hoạt động / Hạng mục</th>
+                <th>Coach Duy</th>
+                <th>Vũ Hiếu</th>
+                <th>Việt Hưng</th>
+                <th>Thảo Nhi</th>
+                <th>Nga Nguyễn</th>
+                <th>Ninh Hoàn</th>
+                <th>Thu Thảo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="nhom-raci"><td colspan="8">CHIẾN LƯỢC & NỘI DUNG</td></tr>
+              <tr><td>Định hướng chiến lược REX</td><td><span class="r-r">T</span></td><td><span class="r-c">TV</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td></tr>
+              <tr><td>Xây slide REX Certified (10 buổi)</td><td><span class="r-r">T</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td></tr>
+              <tr><td>Giảng dạy các buổi Zoom</td><td><span class="r-r">T</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-c">TV</span></td></tr>
+              <tr><td>Chuẩn hóa 13 module Cấp I</td><td><span class="r-a">P</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-r">T</span></td><td><span class="r-c">TV</span></td><td><span class="r-i">TH</span></td></tr>
+              <tr class="nhom-raci"><td colspan="8">MARKETING & TUYỂN SINH</td></tr>
+              <tr><td>Chiến lược phễu & trang đích</td><td><span class="r-c">TV</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-r">T</span></td><td><span class="r-c">TV</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td></tr>
+              <tr><td>Nội dung FB · TikTok · YouTube</td><td><span class="r-c">TV</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-c">TV</span></td><td><span class="r-r">T</span></td><td><span class="r-c">TV</span></td><td><span class="r-i">TH</span></td></tr>
+              <tr><td>Quay phim · chỉnh sửa · ấn phẩm</td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-c">TV</span></td><td><span class="r-r">T</span></td><td><span class="r-i">TH</span></td></tr>
+              <tr><td>Thu thập & đăng case study</td><td><span class="r-c">TV</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-c">TV</span></td><td><span class="r-r">T</span></td><td><span class="r-r">T</span></td><td><span class="r-c">TV</span></td></tr>
+              <tr><td>Tuyển sinh · tư vấn · chốt học viên</td><td><span class="r-i">TH</span></td><td><span class="r-c">TV</span></td><td><span class="r-r">T</span></td><td><span class="r-c">TV</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td></tr>
+              <tr class="nhom-raci"><td colspan="8">VẬN HÀNH & SPRINT</td></tr>
+              <tr><td>Lập kế hoạch & danh sách công việc Sprint</td><td><span class="r-c">TV</span></td><td><span class="r-r">T</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td></tr>
+              <tr><td>Họp đứng hàng ngày · Kiểm tra tuần</td><td><span class="r-i">TH</span></td><td><span class="r-r">T</span></td><td><span class="r-c">TV</span></td><td><span class="r-c">TV</span></td><td><span class="r-c">TV</span></td><td><span class="r-c">TV</span></td><td><span class="r-c">TV</span></td></tr>
+              <tr><td>Điều phối lớp học · Thực hành · CSKH</td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-i">TH</span></td><td><span class="r-r">T</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:12px 16px;border-top:1px solid var(--border);background:var(--surface);font-size:12px;display:flex;gap:20px;flex-wrap:wrap;">
+          <span><strong class="r-r">T</strong> — Thực hiện (người làm)</span>
+          <span><strong class="r-a">P</strong> — Phê duyệt (người chịu trách nhiệm)</span>
+          <span><strong class="r-c">TV</strong> — Tham vấn</span>
+          <span><strong class="r-i">TH</strong> — Được thông báo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nhan-phan">Quy tắc vận hành team</div>
+    <div class="ba-cot">
+      <div class="the"><div class="the-dau"><div class="the-tieu-de">CEO không xử lý vận hành</div></div><div class="the-than" style="font-size:13px;color:var(--text-2);line-height:1.75;">Mọi vấn đề vận hành → qua Vũ Hiếu trước. CEO chỉ nhận báo cáo 1 trang/tuần. Không liên hệ trực tiếp với từng thành viên về công việc hàng ngày.</div></div>
+      <div class="the"><div class="the-dau"><div class="the-tieu-de">Sales không tự ý giảm giá</div></div><div class="the-than" style="font-size:13px;color:var(--text-2);line-height:1.75;">Mọi yêu cầu giảm giá phải báo Việt Hưng → Vũ Hiếu trong 2 giờ. REX là sản phẩm cao cấp — phá giá làm tổn hại thương hiệu. Vi phạm lần 2: đổi vai trò.</div></div>
+      <div class="the"><div class="the-dau"><div class="the-tieu-de">Chất lượng trước tốc độ</div></div><div class="the-than" style="font-size:13px;color:var(--text-2);line-height:1.75;">Khai giảng trễ 2 tuần vì slide chưa xong tốt hơn khai giảng đúng lịch với nội dung kém. Lớp đầu tiên định hình toàn bộ danh tiếng của REX.</div></div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     TRANG 5: TÀI CHÍNH
+     ══════════════════════════════════════════════════════════ -->
+<div class="trang" id="trang-tai-chinh">
+  <div class="phat-bieu">
+    <div class="pb-nhan">Mô hình tài chính · 6 tháng · Kịch bản cơ sở</div>
+    <div class="pb-tieu-de">Dự báo <span>Tài chính</span></div>
+    <div class="pb-mo-ta">Không chi quảng cáo · 100% lead hữu cơ · Biên lợi nhuận gộp 68–76%</div>
+    <div class="chi-so-nhanh">
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">1.7 tỷ</div><div class="csn-nhan">Doanh thu thuần 6T</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">1.15 tỷ</div><div class="csn-nhan">Lợi nhuận gộp 6T</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">68%</div><div class="csn-nhan">Biên lợi nhuận gộp</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">0 đ</div><div class="csn-nhan">Chi phí quảng cáo</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">Tháng 6</div><div class="csn-nhan">Điểm hòa vốn</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">3x</div><div class="csn-nhan">Tỷ lệ Giá trị vòng đời/Chi phí HV</div></div>
+    </div>
+  </div>
+
+  <div class="noi-dung">
+
+    <div class="mb-28">
+      <div class="nhan-phan">Báo cáo P&L · 6 tháng · Theo tháng</div>
+      <div class="the the-than-p0">
+        <div class="cuon-bang">
+          <table class="bang-tai-chinh">
+            <thead>
+              <tr><th style="text-align:left;">Hạng mục</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th><th>T8</th><th>T9</th><th>Tổng 6T</th></tr>
+            </thead>
+            <tbody>
+              <tr class="nhom"><td colspan="8">DOANH THU</td></tr>
+              <tr><td>REX Foundation (Cấp I)</td><td contenteditable="false">55tr</td><td contenteditable="false">55tr</td><td contenteditable="false">55tr</td><td contenteditable="false">55tr</td><td contenteditable="false">55tr</td><td contenteditable="false">55tr</td><td class="tc-xanh" contenteditable="false">330tr</td></tr>
+              <tr><td>REX Certified Lớp 1 (50 học viên)</td><td>—</td><td contenteditable="false">248tr</td><td contenteditable="false">577tr</td><td>—</td><td>—</td><td>—</td><td class="tc-xanh" contenteditable="false">825tr</td></tr>
+              <tr><td>REX Certified Lớp 2 (50 học viên)</td><td>—</td><td>—</td><td>—</td><td contenteditable="false">213tr</td><td contenteditable="false">425tr</td><td contenteditable="false">212tr</td><td class="tc-xanh" contenteditable="false">850tr</td></tr>
+              <tr><td>REX Senior Cấp III (15 học viên)</td><td>—</td><td>—</td><td>—</td><td>—</td><td contenteditable="false">210tr</td><td contenteditable="false">210tr</td><td class="tc-xanh" contenteditable="false">420tr</td></tr>
+              <tr><td>Giảm giá / Early Bird (–10%)</td><td>—</td><td class="tc-do" contenteditable="false">–25tr</td><td class="tc-do" contenteditable="false">–69tr</td><td class="tc-do" contenteditable="false">–21tr</td><td class="tc-do" contenteditable="false">–63tr</td><td class="tc-do" contenteditable="false">–6tr</td><td class="tc-do" contenteditable="false">–184tr</td></tr>
+              <tr class="tong"><td>TỔNG DOANH THU THUẦN</td><td contenteditable="false">55tr</td><td contenteditable="false">278tr</td><td contenteditable="false">563tr</td><td contenteditable="false">247tr</td><td contenteditable="false">627tr</td><td contenteditable="false">471tr</td><td contenteditable="false">2,241tr</td></tr>
+              <tr class="nhom"><td colspan="8">CHI PHÍ VẬN HÀNH</td></tr>
+              <tr><td>Nhân sự (phụ trội REX)</td><td class="tc-do" contenteditable="false">–40tr</td><td class="tc-do" contenteditable="false">–40tr</td><td class="tc-do" contenteditable="false">–80tr</td><td class="tc-do" contenteditable="false">–80tr</td><td class="tc-do" contenteditable="false">–80tr</td><td class="tc-do" contenteditable="false">–80tr</td><td class="tc-do" contenteditable="false">–400tr</td></tr>
+              <tr><td>Ấn phẩm + bộ kit học viên</td><td class="tc-do" contenteditable="false">–10tr</td><td class="tc-do" contenteditable="false">–5tr</td><td class="tc-do" contenteditable="false">–10tr</td><td class="tc-do" contenteditable="false">–5tr</td><td class="tc-do" contenteditable="false">–10tr</td><td class="tc-do" contenteditable="false">–5tr</td><td class="tc-do" contenteditable="false">–45tr</td></tr>
+              <tr><td>Công nghệ + hệ thống học trực tuyến + công cụ</td><td class="tc-do" contenteditable="false">–5tr</td><td class="tc-do" contenteditable="false">–5tr</td><td class="tc-do" contenteditable="false">–5tr</td><td class="tc-do" contenteditable="false">–5tr</td><td class="tc-do" contenteditable="false">–5tr</td><td class="tc-do" contenteditable="false">–5tr</td><td class="tc-do" contenteditable="false">–30tr</td></tr>
+              <tr><td>Chuyên gia khách mời</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–20tr</td><td>—</td><td class="tc-do" contenteditable="false">–20tr</td><td class="tc-do" contenteditable="false">–10tr</td><td class="tc-do" contenteditable="false">–50tr</td></tr>
+              <tr><td>Hỗ trợ quảng cáo (khi cần)</td><td>—</td><td>—</td><td>—</td><td class="tc-do" contenteditable="false">–10tr</td><td class="tc-do" contenteditable="false">–10tr</td><td class="tc-do" contenteditable="false">–10tr</td><td class="tc-do" contenteditable="false">–30tr</td></tr>
+              <tr class="tong"><td>TỔNG CHI PHÍ</td><td class="tc-do" contenteditable="false">–55tr</td><td class="tc-do" contenteditable="false">–50tr</td><td class="tc-do" contenteditable="false">–115tr</td><td class="tc-do" contenteditable="false">–100tr</td><td class="tc-do" contenteditable="false">–125tr</td><td class="tc-do" contenteditable="false">–110tr</td><td class="tc-do" contenteditable="false">–555tr</td></tr>
+              <tr style="background:var(--green-pale)!important;">
+                <td style="color:var(--s1);font-weight:800;font-size:14px;">LỢI NHUẬN GỘP</td>
+                <td style="color:var(--text-3);" contenteditable="false">0tr</td>
+                <td style="color:var(--s1);font-weight:700;" contenteditable="false">228tr</td>
+                <td style="color:var(--s1);font-weight:700;" contenteditable="false">448tr</td>
+                <td style="color:var(--s1);font-weight:700;" contenteditable="false">147tr</td>
+                <td style="color:var(--s1);font-weight:700;" contenteditable="false">502tr</td>
+                <td style="color:var(--s1);font-weight:700;" contenteditable="false">361tr</td>
+                <td style="color:var(--s1);font-weight:800;font-size:15px;" contenteditable="false">1,686tr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="nhan-phan">Phân tích 3 kịch bản</div>
+    <div class="ba-cot">
+      <div class="the">
+        <div class="the-dau" style="border-top:3px solid var(--s1);"><div class="the-tieu-de" style="color:var(--s1);">Kịch bản Lạc quan</div><span class="nhan n-xanh-la">Tốt nhất</span></div>
+        <div class="the-than">
+          <div style="display:flex;flex-direction:column;gap:9px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Học viên Cấp II Lớp 1</span><strong contenteditable="false">70 học viên</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Học viên Cấp II Lớp 2</span><strong contenteditable="false">70 học viên</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Học viên Cấp III</span><strong contenteditable="false">20 học viên</strong></div>
+            <div style="height:1px;background:var(--border);"></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Doanh thu thuần 6T</span><strong style="color:var(--s1);" contenteditable="false">2.8 tỷ</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Lợi nhuận gộp</span><strong style="color:var(--s1);" contenteditable="false">2.1 tỷ</strong></div>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text-3);" contenteditable="false">Thị trường BĐS phục hồi mạnh, giới thiệu cao, mạng lưới cựu học viên hoạt động tốt.</div>
+        </div>
+      </div>
+      <div class="the" style="border:2px solid var(--gold);">
+        <div class="the-dau" style="border-top:3px solid var(--gold);"><div class="the-tieu-de" style="color:var(--gold);">Kịch bản Cơ sở (Mục tiêu)</div><span class="nhan n-vang">Mục tiêu chính</span></div>
+        <div class="the-than">
+          <div style="display:flex;flex-direction:column;gap:9px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Học viên Cấp II Lớp 1</span><strong contenteditable="false">50 học viên</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Học viên Cấp II Lớp 2</span><strong contenteditable="false">50 học viên</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Học viên Cấp III</span><strong contenteditable="false">15 học viên</strong></div>
+            <div style="height:1px;background:var(--border);"></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Doanh thu thuần 6T</span><strong style="color:var(--gold);" contenteditable="false">2.2 tỷ</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Lợi nhuận gộp</span><strong style="color:var(--gold);" contenteditable="false">1.7 tỷ</strong></div>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text-3);" contenteditable="false">Tăng trưởng ổn định, thị trường bình thường. Đây là mục tiêu chính thức của kế hoạch.</div>
+        </div>
+      </div>
+      <div class="the">
+        <div class="the-dau" style="border-top:3px solid var(--red);"><div class="the-tieu-de" style="color:var(--red);">Kịch bản Thận trọng</div><span class="nhan n-do">Thấp nhất</span></div>
+        <div class="the-than">
+          <div style="display:flex;flex-direction:column;gap:9px;font-size:13px;">
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Học viên Cấp II Lớp 1</span><strong contenteditable="false">35 học viên</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Học viên Cấp II Lớp 2</span><strong contenteditable="false">35 học viên</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Học viên Cấp III</span><strong contenteditable="false">10 học viên</strong></div>
+            <div style="height:1px;background:var(--border);"></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Doanh thu thuần 6T</span><strong style="color:var(--red);" contenteditable="false">1.4 tỷ</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text-3)">Lợi nhuận gộp</span><strong contenteditable="false">900tr</strong></div>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--text-3);" contenteditable="false">Vẫn dương tiền. Điều chỉnh: tập trung chất lượng, dời mở rộng sang Quý 1/2027.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     TRANG 6: RỦI RO & QUẢN TRỊ
+     ══════════════════════════════════════════════════════════ -->
+<div class="trang" id="trang-rui-ro">
+  <div class="phat-bieu">
+    <div class="pb-nhan">Quản lý rủi ro & Quản trị · 6 tháng</div>
+    <div class="pb-tieu-de">Rủi ro & <span>Quản trị</span></div>
+    <div class="pb-mo-ta">Danh sách rủi ro · Kế hoạch dự phòng · Cấu trúc báo cáo · Quyền quyết định</div>
+    <div class="chi-so-nhanh">
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">6</div><div class="csn-nhan">Rủi ro chính</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">3</div><div class="csn-nhan">Mức độ ưu tiên</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">24 giờ</div><div class="csn-nhan">SLA xử lý vướng mắc</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">Hàng tuần</div><div class="csn-nhan">Kiểm tra rủi ro</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">2</div><div class="csn-nhan">Buổi đánh giá Sprint</div></div>
+      <div class="csn"><div class="csn-gia-tri" contenteditable="false">0</div><div class="csn-nhan">Lần giảm giá tự ý</div></div>
+    </div>
+  </div>
+
+  <div class="noi-dung">
+
+    <div class="mb-28">
+      <div class="nhan-phan">Danh sách rủi ro · Ma trận rủi ro</div>
+      <div class="luoi-rui-ro">
+        <div class="the-rui-ro rr-cao">
+          <div class="rr-dau"><div class="rr-ten" contenteditable="false">CEO quá tải — Điểm chịu lực duy nhất</div><span class="rr-nhan rn-cao">Cao</span></div>
+          <div class="rr-than" contenteditable="false">Coach Duy đang kiêm CEO Bighomes + Giảng viên TTA + Xây dựng REX. Nếu không có ranh giới rõ, REX sẽ bị trì hoãn hoặc chất lượng bị ảnh hưởng.</div>
+          <div class="rr-hanh-dong" contenteditable="false">1–2 giờ sáng cứng cho REX. Vũ Hiếu xử lý mọi vận hành. CEO không tham dự họp quá 1 giờ/tuần.</div>
+        </div>
+        <div class="the-rui-ro rr-cao">
+          <div class="rr-dau"><div class="rr-ten" contenteditable="false">Chất lượng Lớp 1 không đạt kỳ vọng</div><span class="rr-nhan rn-cao">Cao</span></div>
+          <div class="rr-than" contenteditable="false">Nếu điểm NPS Lớp 1 dưới 60, danh tiếng REX bị ảnh hưởng ngay từ đầu. Lớp 2 và Cấp III sẽ rất khó tuyển sinh.</div>
+          <div class="rr-hanh-dong" contenteditable="false">Xem xét slide trước mỗi buổi. Lấy phản hồi ngay sau mỗi buổi, điều chỉnh trước buổi sau. Không khai giảng khi slide chưa hoàn thiện.</div>
+        </div>
+        <div class="the-rui-ro rr-tb">
+          <div class="rr-dau"><div class="rr-ten" contenteditable="false">Tuyển sinh không đạt 50 học viên trước khai giảng</div><span class="rr-nhan rn-tb">Trung bình</span></div>
+          <div class="rr-than" contenteditable="false">Nếu đến 15/5 chỉ có dưới 30 người chốt, áp lực tài chính và tâm lý cả team tăng cao.</div>
+          <div class="rr-hanh-dong" contenteditable="false">Ngưỡng kích hoạt 15/5: Vũ Hiếu triển khai ngay — gọi lại toàn bộ danh sách, Coach Duy đăng story cá nhân, tăng ưu đãi Early Bird thêm 5%.</div>
+        </div>
+        <div class="the-rui-ro rr-tb">
+          <div class="rr-dau"><div class="rr-ten" contenteditable="false">2 Sales mới chưa onboard kịp Sprint 1</div><span class="rr-nhan rn-tb">Trung bình</span></div>
+          <div class="rr-than" contenteditable="false">Nếu tuyển muộn, Sprint 1 chỉ có Vũ Hiếu + Việt Hưng chạy bán hàng. Áp lực cao, dễ không đạt mục tiêu.</div>
+          <div class="rr-hanh-dong" contenteditable="false">Ưu tiên tuyển dụng trong tháng 4. Theo học Việt Hưng 2 tuần. KPI độc lập bắt đầu từ tháng 6.</div>
+        </div>
+        <div class="the-rui-ro rr-tb">
+          <div class="rr-dau"><div class="rr-ten" contenteditable="false">Lead hữu cơ giảm đột ngột</div><span class="rr-nhan rn-tb">Trung bình</span></div>
+          <div class="rr-than" contenteditable="false">Thuật toán FB/TikTok thay đổi có thể giảm 20-40 lead/ngày xuống dưới 10. Ảnh hưởng trực tiếp đến tuyển sinh.</div>
+          <div class="rr-hanh-dong" contenteditable="false">Thảo Nhi đa dạng kênh từ đầu (FB + TikTok + YouTube). Sẵn ngân sách hỗ trợ quảng cáo 30tr/tháng khi cần.</div>
+        </div>
+        <div class="the-rui-ro rr-thap">
+          <div class="rr-dau"><div class="rr-ten" contenteditable="false">Không tìm được chuyên gia khách mời kịp</div><span class="rr-nhan rn-thap">Thấp</span></div>
+          <div class="rr-than" contenteditable="false">Module tài chính cần chuyên gia ngân hàng. Nếu không tìm được, cần Coach Duy tự dạy phần này.</div>
+          <div class="rr-hanh-dong" contenteditable="false">Coach Duy có nền tảng môi giới thế chấp — hoàn toàn có thể tự dạy. Chuyên gia khách mời là điểm cộng, không bắt buộc.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-28">
+      <div class="nhan-phan">Quyền quyết định · Ai quyết định gì</div>
+      <div class="the the-than-p0">
+        <div style="overflow-x:auto;">
+          <table class="bang-sprint">
+            <thead>
+              <tr><th>Loại quyết định</th><th>Coach Duy</th><th>Vũ Hiếu</th><th>Trưởng bộ phận</th><th>Thời hạn phản hồi</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Chiến lược sản phẩm REX</td><td><span style="font-weight:800;color:var(--red);">Quyết định</span></td><td><span style="color:var(--teal);font-weight:700;">Đóng góp ý kiến</span></td><td><span style="color:var(--text-3);">Được thông báo</span></td><td style="font-size:12px;color:var(--text-3);">Không giới hạn</td></tr>
+              <tr><td>Điều chỉnh giá / ưu đãi</td><td><span style="font-weight:800;color:var(--gold);">Phê duyệt</span></td><td><span style="color:var(--teal);font-weight:700;">Đề xuất</span></td><td><span style="color:var(--text-3);">Được thông báo</span></td><td style="font-size:12px;color:var(--text-3);">24 giờ</td></tr>
+              <tr><td>Tuyển dụng nhân sự</td><td><span style="font-weight:800;color:var(--gold);">Phê duyệt</span></td><td><span style="color:var(--teal);font-weight:700;">Phỏng vấn</span></td><td><span style="color:var(--text-3);">Giới thiệu</span></td><td style="font-size:12px;color:var(--text-3);">48 giờ</td></tr>
+              <tr><td>Thay đổi danh sách công việc Sprint</td><td><span style="color:var(--text-3);">Được thông báo</span></td><td><span style="font-weight:800;color:var(--red);">Quyết định</span></td><td><span style="color:var(--teal);font-weight:700;">Đóng góp ý kiến</span></td><td style="font-size:12px;color:var(--text-3);">Trong ngày</td></tr>
+              <tr><td>Phân công công việc hàng ngày</td><td><span style="color:var(--text-3);">Được thông báo</span></td><td><span style="font-weight:800;color:var(--red);">Quyết định</span></td><td><span style="font-weight:800;color:var(--red);">Quyết định</span></td><td style="font-size:12px;color:var(--text-3);">Ngay lập tức</td></tr>
+              <tr><td>Chi tiêu dưới 5 triệu</td><td><span style="color:var(--text-3);">Được thông báo</span></td><td><span style="font-weight:800;color:var(--gold);">Phê duyệt</span></td><td><span style="color:var(--teal);font-weight:700;">Đề xuất</span></td><td style="font-size:12px;color:var(--text-3);">4 giờ</td></tr>
+              <tr><td>Chi tiêu 5–20 triệu</td><td><span style="font-weight:800;color:var(--gold);">Phê duyệt</span></td><td><span style="color:var(--teal);font-weight:700;">Đề xuất</span></td><td><span style="color:var(--text-3);">Được thông báo</span></td><td style="font-size:12px;color:var(--text-3);">24 giờ</td></tr>
+              <tr><td>Chi tiêu trên 20 triệu</td><td><span style="font-weight:800;color:var(--red);">Quyết định</span></td><td><span style="color:var(--teal);font-weight:700;">Phân tích</span></td><td><span style="color:var(--text-3);">Được thông báo</span></td><td style="font-size:12px;color:var(--text-3);">48 giờ</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="nhan-phan">Lịch báo cáo · Nhịp thông tin</div>
+    <div class="the the-than-p0">
+      <div style="overflow-x:auto;">
+        <table class="bang-sprint">
+          <thead><tr><th>Báo cáo</th><th>Tần suất</th><th>Phụ trách</th><th>Người nhận</th><th>Định dạng</th><th>Deadline</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Họp đứng hàng ngày</strong> — 3 câu hỏi</td><td><span class="nhan n-xanh-la">Hàng ngày</span></td><td><div class="chip-nguoi">Vũ Hiếu</div></td><td>Toàn team</td><td>Nhắn tin nhóm · ≤10 phút</td><td>9:00 sáng</td></tr>
+            <tr><td><strong>Báo cáo KPI tuần</strong> — 1 trang</td><td><span class="nhan n-vang">Hàng tuần</span></td><td><div class="chip-nguoi">Vũ Hiếu</div></td><td>CEO</td><td>PDF 1 trang · 5 chỉ số</td><td>Thứ Hai 9:00</td></tr>
+            <tr><td><strong>Báo cáo pipeline bán hàng</strong></td><td><span class="nhan n-vang">Hàng tuần</span></td><td><div class="chip-nguoi">Việt Hưng</div></td><td>Vũ Hiếu → CEO</td><td>Bảng: Lead/Đủ chuẩn/Tư vấn/Đăng ký</td><td>Thứ Hai 9:00</td></tr>
+            <tr><td><strong>Báo cáo phễu & chi phí/học viên</strong></td><td><span class="nhan n-vang">Hàng tuần</span></td><td><div class="chip-nguoi">Thảo Nhi</div></td><td>Vũ Hiếu</td><td>Bảng: Các giai đoạn phễu + Chi phí/HV</td><td>Thứ Hai 9:00</td></tr>
+            <tr><td><strong>Kiểm điểm kinh doanh tháng</strong></td><td><span class="nhan n-xanh-dam">Hàng tháng</span></td><td><div class="chip-nguoi">Vũ Hiếu</div></td><td>CEO + Trưởng bộ phận</td><td>Họp 60 phút · P&L + Quyết định</td><td>Cuối tháng</td></tr>
+            <tr><td><strong>Đánh giá Sprint + Họp tổng kết</strong></td><td><span class="nhan n-xam">Mỗi Sprint</span></td><td><div class="chip-nguoi">Vũ Hiếu</div></td><td>Toàn team + CEO</td><td>Họp 90 phút · Trình bày kết quả</td><td>30/6 và 30/9</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function hienTrang(ten) {
+  document.querySelectorAll('.trang').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const trang = document.getElementById('trang-' + ten);
+  if (trang) trang.classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function batTatChinhSua(btn) {
+  const body = document.body;
+  const dangChinhSua = body.classList.toggle('edit-mode');
+
+  // Bật/tắt contenteditable cho tất cả phần tử có thể chỉnh sửa
+  document.querySelectorAll('[contenteditable]').forEach(el => {
+    el.contentEditable = dangChinhSua ? 'true' : 'false';
+  });
+
+  btn.textContent = dangChinhSua ? '💾 Lưu chỉnh sửa' : '✏️ Chỉnh sửa';
+}
+
+// Ngăn Enter tạo thẻ mới khi chỉnh sửa ô đơn giản
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.activeElement.hasAttribute('contenteditable')) {
+    const el = document.activeElement;
+    // Cho phép Enter trong các ô nội dung dài
+    if (!el.classList.contains('giao-pham') && !el.classList.contains('su-kien-mo-ta') &&
+        !el.classList.contains('rr-than') && !el.classList.contains('rr-hanh-dong') &&
+        !el.classList.contains('nl-chi-tiet') && !el.classList.contains('the-than')) {
+      e.preventDefault();
+      el.blur();
+    }
+  }
+});
+</script>
+</body>
+</html>
